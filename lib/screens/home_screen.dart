@@ -1,153 +1,146 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
 import '../constants/app_strings.dart';
-import '../models/user_profile.dart';
 import '../services/auth_service.dart';
+import '../services/connectivity_check.dart';
+import '../services/home_repository.dart';
+import '../services/measurement_store.dart';
 import '../services/profile_store.dart';
-import '../utils/profile_helpers.dart';
-import '../utils/unit_converter.dart';
-import '../widgets/logout_sheet.dart';
-import '../widgets/verify_email_banner.dart';
-import 'change_password_screen.dart';
-import 'height_screen.dart';
-import 'profile_setup_screen.dart';
+import '../widgets/home_shortcuts.dart';
+import '../widgets/notification_bell.dart';
+import '../widgets/offline_banner.dart';
+import '../widgets/product_card.dart';
+import '../widgets/size_profile_card.dart';
+import '../widgets/skeleton_box.dart';
+import '../widgets/start_scan_card.dart';
+import 'body_scan_intro_screen.dart';
+import 'measurements_screen.dart';
+import 'product_screen.dart';
 
-/// Sprint 1 Home. It only holds the account pieces built this week
-/// (verify banner, profile, height, password, log out). The real Home with
-/// scan, avatar and shop arrives in Sprint 2 (US-017).
+/// The Home tab.
+/// US-017: size card, or a scan card before any measurements; placeholders while loading.
+/// US-020: "Picked for you" row.
+/// US-022: content from the phone first, offline banner, pull to refresh.
+/// The bell (US-021) and the shortcuts (US-019) are Unish's widgets placed here.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final ScrollController scrollController;
+  final VoidCallback onOpenTryOn;
+
+  const HomeScreen({super.key, required this.scrollController, required this.onOpenTryOn});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  UserProfile? profile;
+  HomeData? data;
+  bool offline = false;
+
+  String get email => AuthService.instance.currentUser?.email ?? '';
 
   @override
   void initState() {
     super.initState();
+    // Reload when the fit, styles or measurements change elsewhere in the app.
+    ProfileStore.instance.revision.addListener(_load);
+    MeasurementStore.instance.revision.addListener(_load);
     _load();
   }
 
+  /// Phone data and the online check run at the same time. The content shows
+  /// as soon as the phone data is ready; the banner appears when the check ends.
   Future<void> _load() async {
-    final email = AuthService.instance.currentUser?.email;
-    if (email == null) return;
-    final p = await ProfileStore.instance.load(email);
-    if (mounted) setState(() => profile = p);
+    final online = ConnectivityCheck.isOnline().then((on) {
+      if (mounted) setState(() => offline = !on);
+    });
+    final d = await HomeRepository.load(email);
+    if (mounted) setState(() => data = d);
+    await online;
   }
 
-  /// Opens an edit screen and reloads the profile when it comes back saved.
-  Future<void> _open(Widget screen) async {
-    final changed = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => screen));
-    if (changed == true) _load();
+  @override
+  void dispose() {
+    ProfileStore.instance.revision.removeListener(_load);
+    MeasurementStore.instance.revision.removeListener(_load);
+    super.dispose();
+  }
+
+  void _openScan() =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BodyScanIntroScreen()));
+
+  Widget _sizeSection() {
+    final d = data;
+    if (d == null) return const SkeletonBox(height: 170, radius: 22);
+    final m = d.measurements;
+    if (m == null) return StartScanCard(onStart: _openScan);
+    return SizeProfileCard(
+      data: d,
+      onTap: () => Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => MeasurementsScreen(measurements: m))),
+    );
+  }
+
+  Widget _picksSection() {
+    final d = data;
+    const rowHeight = 250.0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(d == null || d.hasStyles ? AppStrings.pickedForYou : AppStrings.popularNow,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.navy)),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: rowHeight,
+          child: d == null
+              ? ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: 3,
+                  separatorBuilder: (_, __) => const SizedBox(width: 12),
+                  itemBuilder: (_, __) => const SkeletonBox(width: ProductCard.width, height: rowHeight),
+                )
+              : ListView.separated(
+                  // Builds only the cards on screen, so the row stays light.
+                  scrollDirection: Axis.horizontal,
+                  itemCount: d.picks.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 12),
+                  itemBuilder: (context, i) {
+                    final product = d.picks[i];
+                    return ProductCard(
+                      product: product,
+                      recommendedSize: d.sizeForProduct(product),
+                      onTap: () => Navigator.of(context)
+                          .push(MaterialPageRoute(builder: (_) => ProductScreen(product: product))),
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final user = AuthService.instance.currentUser;
-    final name = profile?.name.isNotEmpty == true ? profile!.name : (user?.name ?? '');
-    final photo = profile?.photoPath;
-    final hasPhoto = photo != null && File(photo).existsSync();
-    final height = profile?.heightCm;
-    final heightText = height == null
-        ? 'Not set'
-        : (profile!.prefersImperial ? UnitConverter.formatFeetInches(height) : UnitConverter.formatCm(height));
-
+    final name = data?.profile?.name ?? AuthService.instance.currentUser?.name ?? '';
+    final firstName = name.trim().split(' ').first;
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.appName)),
-      body: SafeArea(
+      appBar: AppBar(
+        title: Text(AppStrings.hi(firstName), style: const TextStyle(fontWeight: FontWeight.w700)),
+        actions: const [NotificationBell(), SizedBox(width: 8)],
+      ),
+      body: RefreshIndicator(
+        onRefresh: _load,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          controller: widget.scrollController,
+          physics: const AlwaysScrollableScrollPhysics(), // pull to refresh works even when short
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
           children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  radius: 30,
-                  backgroundColor: AppColors.blueSoft,
-                  backgroundImage: hasPhoto ? FileImage(File(photo!)) : null,
-                  child: hasPhoto
-                      ? null
-                      : Text(ProfileHelpers.initials(name),
-                          style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.blue)),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Hi, ${name.split(' ').first}',
-                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.navy)),
-                      Text(user?.email ?? '', style: const TextStyle(color: AppColors.textSecondary)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            if (user != null && !user.emailVerified) ...[
-              VerifyEmailBanner(onVerified: () => setState(() {})),
-              const SizedBox(height: 16),
-            ],
-            Card(
-              elevation: 0,
-              color: AppColors.card,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
-                side: const BorderSide(color: AppColors.border),
-              ),
-              child: Column(
-                children: [
-                  ListTile(
-                    leading: const Icon(Icons.person_outline),
-                    title: const Text('Edit profile'),
-                    subtitle: Text(profile?.birthDate == null
-                        ? 'Date of birth not set'
-                        : 'Born ${ProfileHelpers.formatDate(profile!.birthDate!)}'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => _open(const ProfileSetupScreen(editing: true)),
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.height),
-                    title: const Text('Height'),
-                    subtitle: Text(heightText),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => _open(const HeightScreen(editing: true)),
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.lock_outline),
-                    title: const Text(AppStrings.changePassword),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => _open(const ChangePasswordScreen()),
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.logout, color: AppColors.error),
-                    title: const Text(AppStrings.logOut, style: TextStyle(color: AppColors.error)),
-                    onTap: () => showLogoutSheet(context),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.blueSoft,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: const Text(
-                'Scanning, your avatar and the shop come in the next sprints. '
-                'This page only holds what Sprint 1 built.',
-                style: TextStyle(color: AppColors.navy, height: 1.4),
-              ),
-            ),
+            if (offline) ...[const OfflineBanner(), const SizedBox(height: 12)],
+            _sizeSection(),
+            const SizedBox(height: 18),
+            HomeShortcuts(onOpenTryOn: widget.onOpenTryOn),
+            const SizedBox(height: 22),
+            _picksSection(),
           ],
         ),
       ),
