@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../constants/app_strings.dart';
+import '../widgets/swipe_tabs.dart';
+import 'home_guide_screen.dart';
 import 'home_screen.dart';
 import 'tabs/coming_soon_tab.dart';
 import 'tabs/profile_tab.dart';
 
 /// US-018: the five main tabs with a labelled bottom bar.
 ///
-/// IndexedStack keeps every tab alive, so switching back keeps its scroll
-/// position. Each tab has its own ScrollController; tapping the tab you are
-/// already on scrolls it back to the top.
+/// The tabs sit in SwipeTabs (US-024), so you can also swipe between them, and
+/// each tab keeps its scroll position. Each tab has its own ScrollController;
+/// tapping the tab you are already on scrolls it back to the top.
+/// The first time the tabs appear, the Home guide opens (US-027).
 /// NavigationBar gives each destination its label and "selected" state to
 /// screen readers (TalkBack reads e.g. "Home, tab 1 of 5, selected").
 class MainShell extends StatefulWidget {
@@ -27,6 +30,15 @@ class _MainShellState extends State<MainShell> {
 
   late int index = widget.initialTab;
   final List<ScrollController> controllers = List.generate(tabCount, (_) => ScrollController());
+  final GlobalKey<SwipeTabsState> pages = GlobalKey<SwipeTabsState>();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) HomeGuideScreen.showIfFirstTime(context);
+    });
+  }
 
   void _select(int i) {
     if (i == index) {
@@ -40,6 +52,7 @@ class _MainShellState extends State<MainShell> {
       return;
     }
     setState(() => index = i);
+    pages.currentState?.jumpTo(i);
   }
 
   @override
@@ -53,8 +66,10 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
+      body: SwipeTabs(
+        key: pages,
         index: index,
+        onChanged: (i) => setState(() => index = i),
         children: [
           HomeScreen(scrollController: controllers[0], onOpenTryOn: () => _select(tryOnTab)),
           ComingSoonTab(

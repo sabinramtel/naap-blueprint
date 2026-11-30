@@ -11,7 +11,8 @@ import '../widgets/home_shortcuts.dart';
 import '../widgets/notification_bell.dart';
 import '../widgets/offline_banner.dart';
 import '../widgets/product_card.dart';
-import '../widgets/size_profile_card.dart';
+import '../widgets/promo_banner.dart';
+import '../widgets/size_card_carousel.dart';
 import '../widgets/skeleton_box.dart';
 import '../widgets/start_scan_card.dart';
 import 'body_scan_intro_screen.dart';
@@ -19,7 +20,8 @@ import 'measurements_screen.dart';
 import 'product_screen.dart';
 
 /// The Home tab.
-/// US-017: size card, or a scan card before any measurements; placeholders while loading.
+/// US-017: size cards, or a scan card before any measurements; placeholders while loading.
+/// US-026: the size cards swipe (SizeCardCarousel). US-025: the offers banner (PromoBanner).
 /// US-020: "Picked for you" row.
 /// US-022: content from the phone first, offline banner, pull to refresh.
 /// The bell (US-021) and the shortcuts (US-019) are Unish's widgets placed here.
@@ -71,12 +73,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _sizeSection() {
     final d = data;
-    if (d == null) return const SkeletonBox(height: 170, radius: 22);
+    if (d == null) return const SkeletonBox(height: SizeCardCarousel.height, radius: 22);
     final m = d.measurements;
     if (m == null) return StartScanCard(onStart: _openScan);
-    return SizeProfileCard(
+    return SizeCardCarousel(
       data: d,
-      onTap: () => Navigator.of(context)
+      onOpenMeasurements: () => Navigator.of(context)
           .push(MaterialPageRoute(builder: (_) => MeasurementsScreen(measurements: m))),
     );
   }
@@ -139,6 +141,8 @@ class _HomeScreenState extends State<HomeScreen> {
             _sizeSection(),
             const SizedBox(height: 18),
             HomeShortcuts(onOpenTryOn: widget.onOpenTryOn),
+            const SizedBox(height: 22),
+            const PromoBanner(),
             const SizedBox(height: 22),
             _picksSection(),
           ],

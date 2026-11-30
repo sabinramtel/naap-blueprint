@@ -16,6 +16,7 @@ import '../../widgets/profile_avatar.dart';
 import '../../widgets/verify_email_banner.dart';
 import '../change_password_screen.dart';
 import '../height_screen.dart';
+import '../help_screen.dart';
 import '../profile_setup_screen.dart';
 import '../setup/brand_screen.dart';
 import '../setup/fit_screen.dart';
@@ -24,7 +25,8 @@ import '../setup/style_screen.dart';
 
 /// US-018: the Profile tab. It holds the Sprint 1 account pieces (they were on
 /// the old Home), plus Preferences where the user changes fit (US-013),
-/// styles (US-014), brands (US-015) and language (US-016).
+/// styles (US-014), brands (US-015) and language (US-016), and Help and
+/// feedback (US-023).
 class ProfileTab extends StatefulWidget {
   final ScrollController scrollController;
 
@@ -151,6 +153,10 @@ class _ProfileTabState extends State<ProfileTab> {
             _tile(Icons.translate, AppStrings.language,
                 LanguageController.instance.isNepali ? AppStrings.nepali : AppStrings.english,
                 () => _open(const LanguageScreen(editing: true))),
+          ]),
+          const SizedBox(height: 16),
+          _card([
+            _tile(Icons.help_outline, AppStrings.helpAndFeedback, null, () => _open(const HelpScreen())),
           ]),
           const SizedBox(height: 16),
           _card([

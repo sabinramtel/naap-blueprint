@@ -1,0 +1,115 @@
+# sprint|person|file|commit message
+# Sprint 1 files come from sprints/sprint-1. Sprint 2 files come from the project itself.
+# Order: Sprint 1 Sabin, Rujab, Unish, then Sprint 2 Sabin, Rujab, Unish.
+1|Sabin|pubspec.yaml|Add packages and the assets folder for Sprint 1
+1|Sabin|pubspec.lock|Lock package versions
+1|Sabin|assets/images/google.png|US-002: add Google logo
+1|Sabin|lib/constants/app_colors.dart|Add app colours
+1|Sabin|lib/constants/app_images.dart|Add image paths
+1|Sabin|lib/constants/app_strings.dart|Add app text
+1|Sabin|lib/models/naap_user.dart|Add user model
+1|Sabin|lib/main.dart|Start the app with the NAAP theme
+1|Sabin|lib/app_flow.dart|Add the screen order after sign in
+1|Sabin|lib/widgets/naap_logo.dart|US-010: add NAAP logo
+1|Sabin|lib/screens/splash_screen.dart|US-010: add animated splash screen
+1|Sabin|lib/widgets/social_button.dart|US-002: add Google sign-in button
+1|Sabin|lib/screens/forgot_password_screen.dart|US-004: add forgot password screen
+1|Sabin|lib/screens/reset_password_screen.dart|US-004: add reset password screen
+1|Sabin|lib/widgets/logout_sheet.dart|US-006: add log out confirm sheet
+1|Sabin|lib/screens/change_password_screen.dart|US-008: add change password screen
+1|Rujab|lib/widgets/primary_button.dart|Add main button
+1|Rujab|lib/widgets/app_text_field.dart|US-003: add text field with show and hide password
+1|Rujab|lib/utils/validators.dart|US-001: add email and password checks
+1|Rujab|test/validators_test.dart|US-001: test email and password checks
+1|Rujab|lib/services/auth_service.dart|US-001: add sign up, log in and password reset service
+1|Rujab|lib/screens/sign_up_screen.dart|US-001: add sign up screen
+1|Rujab|lib/utils/login_guard.dart|US-003: pause logins for 5 minutes after 5 wrong passwords
+1|Rujab|test/login_guard_test.dart|US-003: test login pause
+1|Rujab|lib/screens/login_screen.dart|US-003: add log in screen
+1|Rujab|lib/widgets/page_dots.dart|US-009: add page dots
+1|Rujab|lib/screens/onboarding_screen.dart|US-009: add three welcome screens
+1|Rujab|lib/models/user_profile.dart|US-011: add profile model
+1|Rujab|lib/services/profile_store.dart|US-011: save the profile on the phone
+1|Rujab|lib/utils/profile_helpers.dart|US-011: add age and initials helpers
+1|Rujab|test/profile_helpers_test.dart|US-011: test age and initials helpers
+1|Rujab|lib/screens/profile_setup_screen.dart|US-011: add name, birthday and photo screen
+1|Rujab|lib/utils/unit_converter.dart|US-012: add cm and ft/in converter
+1|Rujab|test/unit_converter_test.dart|US-012: test cm and ft/in converter
+1|Rujab|lib/widgets/height_ruler.dart|US-012: add height ruler
+1|Rujab|lib/screens/height_screen.dart|US-012: add height screen
+1|Unish|lib/services/session_store.dart|US-005: keep users logged in for 30 days
+1|Unish|lib/widgets/verify_email_banner.dart|US-007: add verify email banner
+1|Unish|lib/screens/home_screen.dart|US-005 and US-007: add account home with verify banner
+2|Sabin|lib/models/user_profile.dart|Add language, fit, styles and brands to the profile
+2|Sabin|lib/services/profile_store.dart|Add profile change counter and updateCurrent helper
+2|Sabin|lib/app_flow.dart|Add six-step setup flow and shared step finish
+2|Sabin|lib/main.dart|US-016: load the saved language before the app starts
+2|Sabin|lib/services/language_controller.dart|US-016: add language controller with instant switch
+2|Sabin|lib/constants/app_strings.dart|US-016 to US-027: add English and Nepali text for every screen
+2|Sabin|lib/widgets/setup_step_scaffold.dart|US-016: add shared layout for setup steps
+2|Sabin|lib/widgets/choice_card.dart|US-016: add single-choice card for language and fit
+2|Sabin|lib/screens/setup/language_screen.dart|US-016: add language step
+2|Sabin|lib/utils/size_recommender.dart|US-013: add size recommender with binary search
+2|Sabin|lib/utils/fit_labels.dart|US-013: add fit labels in both languages
+2|Sabin|lib/screens/setup/fit_screen.dart|US-013: add fit preference step
+2|Sabin|test/size_recommender_test.dart|US-013: test size charts, fit and brand offset
+2|Sabin|lib/data/style_options.dart|US-014: add style options
+2|Sabin|lib/screens/setup/style_screen.dart|US-014: add style picker step
+2|Sabin|lib/services/auth_service.dart|US-016: translate sign-in messages
+2|Sabin|lib/utils/validators.dart|US-016: translate form messages
+2|Sabin|lib/utils/profile_helpers.dart|US-016: show month names in the chosen language
+2|Sabin|lib/screens/splash_screen.dart|US-016: translate splash screen
+2|Sabin|lib/screens/sign_up_screen.dart|US-016: translate sign up and start setup at the language step
+2|Sabin|lib/screens/login_screen.dart|US-016: translate login screen
+2|Sabin|lib/screens/forgot_password_screen.dart|US-016: translate forgot password screen
+2|Sabin|lib/screens/reset_password_screen.dart|US-016: translate reset password screen
+2|Sabin|lib/screens/change_password_screen.dart|US-016: translate change password screen
+2|Sabin|lib/screens/profile_setup_screen.dart|US-016: translate profile setup and move it into the setup flow
+2|Sabin|lib/screens/height_screen.dart|US-016: translate height step and move it into the setup flow
+2|Sabin|lib/widgets/logout_sheet.dart|US-016: translate log out sheet
+2|Sabin|lib/widgets/verify_email_banner.dart|US-016: translate verify email banner
+2|Sabin|lib/widgets/page_dots.dart|US-027: translate the page dots label
+2|Sabin|lib/widgets/slide_deck.dart|US-027: add shared slide layout
+2|Sabin|lib/screens/onboarding_screen.dart|US-016 and US-027: translate welcome screens and use the shared slide layout
+2|Sabin|lib/screens/home_guide_screen.dart|US-027: add first-time Home guide
+2|Sabin|lib/widgets/swipe_tabs.dart|US-024: add swipe between main tabs
+2|Rujab|lib/data/brands.dart|US-015: add brand list with search and split
+2|Rujab|lib/screens/setup/brand_screen.dart|US-015: add brand step with search and request
+2|Rujab|lib/screens/size_guide_screen.dart|US-015: add size guide with your brands first
+2|Rujab|test/brands_test.dart|US-015: test brand search and ordering
+2|Rujab|lib/models/measurements.dart|US-017: add measurements model with sample values
+2|Rujab|lib/services/measurement_store.dart|US-017: add measurement store
+2|Rujab|lib/widgets/skeleton_box.dart|US-017: add loading placeholder block
+2|Rujab|lib/widgets/size_profile_card.dart|US-017: add size card for one kind of clothing
+2|Rujab|lib/widgets/start_scan_card.dart|US-017: add start body scan card
+2|Rujab|lib/screens/measurements_screen.dart|US-017: add measurements screen
+2|Rujab|lib/screens/home_screen.dart|US-017: rebuild Home around sizes, shortcuts, banner and picks
+2|Rujab|lib/models/product.dart|US-020: add product model
+2|Rujab|lib/data/catalog.dart|US-020: add sample catalogue
+2|Rujab|lib/utils/picks.dart|US-020: add Picked for you ranking
+2|Rujab|lib/widgets/product_card.dart|US-020: add product card with recommended size
+2|Rujab|lib/screens/product_screen.dart|US-020: add product page
+2|Rujab|test/picks_test.dart|US-020: test picks ranking
+2|Rujab|lib/services/home_repository.dart|US-022: load Home data in parallel from the phone
+2|Rujab|lib/services/connectivity_check.dart|US-022: add 2 second online check
+2|Rujab|lib/widgets/offline_banner.dart|US-022: add offline banner
+2|Rujab|lib/widgets/product_image.dart|US-022: add product image with placeholder
+2|Rujab|android/app/src/main/AndroidManifest.xml|US-022: allow internet access for the online check
+2|Rujab|lib/data/help_questions.dart|US-023: add common questions in English and Nepali
+2|Rujab|lib/screens/help_screen.dart|US-023: add Help and feedback screen
+2|Rujab|test/help_questions_test.dart|US-023: test help search
+2|Unish|lib/screens/main_shell.dart|US-018: add bottom bar with five swipeable tabs
+2|Unish|lib/screens/tabs/coming_soon_tab.dart|US-018: add coming soon tab
+2|Unish|lib/screens/tabs/profile_tab.dart|US-018: add profile tab with help entry
+2|Unish|lib/widgets/profile_avatar.dart|US-018: add profile avatar
+2|Unish|lib/widgets/home_shortcuts.dart|US-019: add Home shortcuts
+2|Unish|lib/screens/body_scan_intro_screen.dart|US-019: add body scan intro screen
+2|Unish|lib/screens/avatar_screen.dart|US-019: add avatar screen
+2|Unish|lib/models/app_notification.dart|US-021: add notification model
+2|Unish|lib/services/notification_store.dart|US-021: add notification store
+2|Unish|lib/widgets/notification_bell.dart|US-021: add notification bell with unread count
+2|Unish|lib/screens/notifications_screen.dart|US-021: add notifications screen
+2|Unish|lib/data/promos.dart|US-025: add offer slides
+2|Unish|lib/widgets/promo_banner.dart|US-025: add offers banner that slides every 5 seconds
+2|Unish|lib/screens/collection_screen.dart|US-025: add collection screen for each offer
+2|Unish|lib/widgets/size_card_carousel.dart|US-026: add swipeable size cards
