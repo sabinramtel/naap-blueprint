@@ -113,3 +113,32 @@
 2|Unish|lib/widgets/promo_banner.dart|US-025: add offers banner that slides every 5 seconds
 2|Unish|lib/screens/collection_screen.dart|US-025: add collection screen for each offer
 2|Unish|lib/widgets/size_card_carousel.dart|US-026: add swipeable size cards
+3|Sabin|pubspec.yaml|Add camera, pose detection, permission and motion sensor packages
+3|Sabin|lib/constants/app_strings.dart|US-028 to US-035: add English and Nepali text for the body scan
+3|Sabin|android/app/src/main/AndroidManifest.xml|US-034: declare the camera permission
+3|Sabin|ios/Runner/Info.plist|US-034: explain camera use on iPhone
+3|Sabin|lib/models/body_landmarks.dart|US-028: add body points model
+3|Sabin|lib/utils/luma_frame.dart|US-028: read brightness from camera frames
+3|Sabin|lib/services/pose_service.dart|US-028: find body points on the phone with ML Kit
+3|Sabin|lib/utils/measurement_estimator.dart|US-028: work out measurements from front and side photos
+3|Sabin|test/measurement_estimator_test.dart|US-028: test the measurement estimate
+3|Sabin|lib/utils/blur_check.dart|US-028: detect blurry photos for the preview
+3|Sabin|test/blur_check_test.dart|US-028: test blur detection
+3|Sabin|lib/services/scan_flow.dart|US-028: add scan steps from phone check to camera
+3|Sabin|lib/utils/capture_countdown.dart|US-031: add 3-second capture countdown
+3|Sabin|test/capture_countdown_test.dart|US-031: test the countdown
+3|Sabin|lib/screens/scan/scan_camera_screen.dart|US-028 and US-031: add camera screen with front and side photos and auto capture
+3|Sabin|lib/screens/scan/scan_tips_screen.dart|US-029: add tips before the camera opens
+3|Sabin|lib/screens/body_scan_intro_screen.dart|US-029: start the body scan from the Body scan screen
+3|Sabin|lib/screens/scan/camera_permission_screen.dart|US-034: explain camera access before asking
+3|Sabin|lib/screens/scan/manual_measurements_screen.dart|US-034: enter measurements by hand without the camera
+3|Sabin|lib/screens/scan/scan_processing_screen.dart|US-035: show processing steps with ticks and Try again
+3|Sabin|lib/screens/scan/scan_result_screen.dart|US-035: show results labelled Demo data when estimated from height
+3|Unish|lib/utils/framing_check.dart|US-030: check the whole body is inside the outline
+3|Unish|test/framing_check_test.dart|US-030: test the outline check
+3|Unish|lib/widgets/scan/body_outline_overlay.dart|US-030: add front and side body outline that turns green
+3|Unish|lib/utils/light_check.dart|US-032: check there is enough light
+3|Unish|test/light_check_test.dart|US-032: test the light check
+3|Unish|lib/utils/tilt_check.dart|US-032: check the phone is held upright
+3|Unish|test/tilt_check_test.dart|US-032: test the tilt check
+3|Unish|lib/widgets/scan/camera_checks_panel.dart|US-032: show camera checks with green ticks

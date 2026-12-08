@@ -18,6 +18,14 @@ dependencies:
   crypto: ^3.0.6
   # Profile photo from the gallery (US-011).
   image_picker: ^1.1.2
+  # Live camera picture and photos for the body scan (US-028, US-031).
+  camera: ^0.11.0+2
+  # Finds body points on the phone, so photos are not uploaded (US-028, US-030).
+  google_mlkit_pose_detection: ^0.13.0
+  # Camera permission with an explanation first (US-034).
+  permission_handler: ^11.3.1
+  # Phone angle from the motion sensor (US-032).
+  sensors_plus: ^6.0.1
 
 dev_dependencies:
   flutter_test:
