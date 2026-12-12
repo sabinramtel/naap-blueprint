@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "84925558324",
+    "project_id": "naap-48a5d",
+    "storage_bucket": "naap-48a5d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:84925558324:android:9dc759536eeee886d32461",
+        "android_client_info": {
+          "package_name": "com.naap.naap"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "84925558324-5gvgphnaklaols6r6ggk0cnn8banacc6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.naap.naap",
+            "certificate_hash": "6d85ea96f133569016b8844d3d5a36f9279fbcca"
+          }
+        },
+        {
+          "client_id": "84925558324-2vtbqnarq0v117jmv44co0o7s87oqo1j.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJOi0CcpxeQYr0PNY8E7wcX7YHRvV4yRg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "84925558324-2vtbqnarq0v117jmv44co0o7s87oqo1j.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
