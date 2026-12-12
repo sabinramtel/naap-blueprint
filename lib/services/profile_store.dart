@@ -1,13 +1,20 @@
-import 'dart:convert';
-
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/user_profile.dart';
+import '../repo/profile_repo.dart';
 import 'auth_service.dart';
 
-/// Saves the profile from US-011 and US-012 on the phone, one entry per email.
-/// Load and save are a single key lookup: O(1).
+/// The profile from setup (US-011 to US-016), saved in Firestore through
+/// ProfileRepo (users/{uid}, field "profile"). Logging in on a new phone
+/// brings it back.
+///
+/// The profile photo stays on this phone: only its file path is kept, in the
+/// phone's settings, because a path means nothing on another phone and photos
+/// are never uploaded. The onboarding flag also stays on the phone (US-009),
+/// since it is about this device, not the account.
+///
+/// Load and save each touch one document: O(1).
 class ProfileStore {
   ProfileStore._();
   static final ProfileStore instance = ProfileStore._();
@@ -18,18 +25,27 @@ class ProfileStore {
   /// pages) listen to it, so a fit change in Profile updates them (US-013).
   final ValueNotifier<int> revision = ValueNotifier<int>(0);
 
-  String _keyFor(String email) => 'naap_profile_${email.toLowerCase()}';
+  String _photoKey(String email) => 'naap_photo_${email.toLowerCase()}';
 
+  /// [email] picks the photo on this phone. The profile itself always comes
+  /// from the signed-in account's folder.
   Future<UserProfile?> load(String email) async {
+    final json = await ProfileRepo.instance.readProfile();
+    if (json == null) return null;
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_keyFor(email));
-    if (raw == null) return null;
-    return UserProfile.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    json['photoPath'] = prefs.getString(_photoKey(email));
+    return UserProfile.fromJson(json);
   }
 
   Future<void> save(String email, UserProfile profile) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_keyFor(email), jsonEncode(profile.toJson()));
+    final photo = profile.photoPath;
+    if (photo == null) {
+      await prefs.remove(_photoKey(email));
+    } else {
+      await prefs.setString(_photoKey(email), photo);
+    }
+    ProfileRepo.instance.saveProfile(profile.name, profile.toJson()..remove('photoPath'));
     revision.value++;
   }
 
@@ -45,7 +61,7 @@ class ProfileStore {
     await save(email, change(current));
   }
 
-  // US-009: welcome screens are shown only once.
+  // US-009: welcome screens are shown only once on this phone.
   Future<bool> hasSeenOnboarding() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_onboardingKey) ?? false;

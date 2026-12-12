@@ -8,6 +8,8 @@ import '../services/auth_service.dart';
 
 /// US-007: reminds the user to verify their email, with a Resend button that
 /// waits 60 seconds between sends. One Timer ticking once a second: O(1).
+/// Firebase sends the email. After tapping its link, "I've verified" checks
+/// with Firebase and hides the banner.
 class VerifyEmailBanner extends StatefulWidget {
   final VoidCallback onVerified;
 
@@ -23,7 +25,13 @@ class _VerifyEmailBannerState extends State<VerifyEmailBanner> {
   Timer? timer;
 
   Future<void> _resend() async {
-    await AuthService.instance.sendVerificationEmail();
+    try {
+      await AuthService.instance.sendVerificationEmail();
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      return;
+    }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.verificationSent)));
     setState(() => secondsLeft = cooldownSeconds);
@@ -38,11 +46,17 @@ class _VerifyEmailBannerState extends State<VerifyEmailBanner> {
     });
   }
 
-  Future<void> _demoVerify() async {
-    await AuthService.instance.markEmailVerifiedDemo();
+  Future<void> _checkVerified() async {
+    bool verified;
+    try {
+      verified = await AuthService.instance.checkEmailVerified();
+    } catch (_) {
+      verified = false;
+    }
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.emailVerified)));
-    widget.onVerified();
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(verified ? AppStrings.emailVerified : AppStrings.notVerifiedYet)));
+    if (verified) widget.onVerified();
   }
 
   @override
@@ -78,8 +92,7 @@ class _VerifyEmailBannerState extends State<VerifyEmailBanner> {
                 onPressed: secondsLeft > 0 ? null : _resend,
                 child: Text(secondsLeft > 0 ? AppStrings.resendIn(secondsLeft) : AppStrings.resendEmail),
               ),
-              // Local mode only: stands in for tapping the link in the email.
-              TextButton(onPressed: _demoVerify, child: Text(AppStrings.markVerifiedDemo)),
+              TextButton(onPressed: _checkVerified, child: Text(AppStrings.iveVerified)),
             ],
           ),
         ],

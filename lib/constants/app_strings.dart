@@ -1,3 +1,4 @@
+import '../models/family_member.dart';
 import '../services/language_controller.dart';
 
 /// Every piece of text the user sees, in English and Nepali (US-016).
@@ -48,9 +49,18 @@ class AppStrings {
   static String get passwordRule =>
       _t("Use 8 or more characters with at least one number.", "कम्तीमा एउटा अंकसहित ८ वा बढी अक्षर राख्नुहोस्।");
   static String get continueWithGoogle => _t("Continue with Google", "Google बाट जारी राख्नुहोस्");
-  static String get googleNeedsFirebase => _t(
-      "Google sign-in will work once the team connects Firebase. Use email for now.",
-      "Firebase जोडेपछि Google लग इन चल्नेछ। अहिलेलाई इमेल प्रयोग गर्नुहोस्।");
+  static String get googleCancelled => _t("Google sign-in was cancelled.", "Google लग इन रद्द भयो।");
+  static String get googleFailed =>
+      _t("Couldn't sign in with Google. Try again or use email.", "Google बाट लग इन भएन। फेरि प्रयास गर्नुहोस् वा इमेल प्रयोग गर्नुहोस्।");
+  static String get googleNoPassword => _t("You signed in with Google, so there's no NAAP password to change.",
+      "तपाईं Google बाट लग इन हुनुभएको छ, त्यसैले फेर्ने नाप पासवर्ड छैन।");
+  static String get weakPassword =>
+      _t("That password is too easy to guess. Try a longer one.", "यो पासवर्ड सजिलै अनुमान हुन्छ। अझ लामो राख्नुहोस्।");
+  static String get needInternet =>
+      _t("You need an internet connection for this.", "यसका लागि इन्टरनेट चाहिन्छ।");
+  static String get accountDisabled =>
+      _t("This account has been turned off. Contact the NAAP team.", "यो खाता बन्द गरिएको छ। नाप टोलीलाई सम्पर्क गर्नुहोस्।");
+  static String get somethingWentWrong => _t("Something went wrong. Please try again.", "केही गडबड भयो। फेरि प्रयास गर्नुहोस्।");
   static String get haveAccount => _t("I already have an account", "मेरो खाता पहिले नै छ");
   static String get noAccount => _t("Create a new account", "नयाँ खाता बनाउनुहोस्");
   static String get emailTaken => _t("This email already has an account.", "यो इमेलमा पहिले नै खाता छ।");
@@ -64,10 +74,9 @@ class AppStrings {
   static String get resetIntro =>
       _t("Enter your email and we'll send you a link.", "इमेल लेख्नुहोस्, हामी लिंक पठाउँछौं।");
   static String get sendLink => _t("Send link", "लिंक पठाउनुहोस्");
-  static String get openResetLinkDemo => _t("Open reset link (demo)", "रिसेट लिंक खोल्नुहोस् (डेमो)");
   static String get resetSentMessage => _t(
-      "If an account exists for this email, we've sent a link to reset the password. The link works for 30 minutes.",
-      "यो इमेलमा खाता भए पासवर्ड रिसेट गर्ने लिंक पठाइएको छ। लिंक ३० मिनेटसम्म चल्छ।");
+      "If an account exists for this email, we've sent a link to reset the password. The link works once, for one hour. Check your spam folder too.",
+      "यो इमेलमा खाता भए पासवर्ड रिसेट गर्ने लिंक पठाइएको छ। लिंक एक घण्टाभित्र एक पटक मात्र चल्छ। स्पाम फोल्डर पनि हेर्नुहोस्।");
   static String get resetExpired =>
       _t("This reset link has expired. Ask for a new one.", "यो रिसेट लिंकको समय सकियो। नयाँ लिंक माग्नुहोस्।");
   static String get chooseNewPassword => _t("Choose a new password", "नयाँ पासवर्ड छान्नुहोस्");
@@ -91,7 +100,9 @@ class AppStrings {
   static String get verifyBanner => _t("Check your inbox to verify your email.", "इमेल पुष्टि गर्न इनबक्स हेर्नुहोस्।");
   static String get resendEmail => _t("Resend email", "इमेल फेरि पठाउनुहोस्");
   static String resendIn(int seconds) => _t("Resend in ${seconds}s", "$seconds सेकेन्डपछि फेरि पठाउनुहोस्");
-  static String get markVerifiedDemo => _t("Mark verified (demo)", "पुष्टि भयो भनौं (डेमो)");
+  static String get iveVerified => _t("I've verified", "पुष्टि गरें");
+  static String get notVerifiedYet => _t("Not verified yet. Tap the link in the email first, then try again.",
+      "अझै पुष्टि भएको छैन। पहिले इमेलको लिंक थिच्नुहोस्, अनि फेरि प्रयास गर्नुहोस्।");
   static String get verificationSent => _t("Verification email sent", "पुष्टि गर्ने इमेल पठाइयो");
   static String get emailVerified => _t("Email verified", "इमेल पुष्टि भयो");
 
@@ -389,4 +400,121 @@ class AppStrings {
       "फोटोबाट नाप निकालिएन, त्यसैले यी मान तपाईंको उचाइबाट हुन्।");
   static String get done => _t("Done", "सकियो");
   static String get scanHistory => _t("Scan history", "स्क्यान इतिहास");
+
+  // My measurements (US-038)
+  static String get myMeasurements => _t("My measurements", "मेरो नाप");
+  static String measurementsOf(String name) => _t("$name's measurements", "$name को नाप");
+  static String get noMeasurementsTitle => _t("No measurements yet", "अहिलेसम्म नाप छैन");
+  static String get noMeasurementsBody => _t(
+      "Scan your body with the camera, or type in values you measured with a tape.",
+      "क्यामेराले बडी स्क्यान गर्नुहोस्, वा टेपले नापेका मान आफैं लेख्नुहोस्।");
+  static String get enterByHand => _t("Enter by hand", "आफैं लेख्नुहोस्");
+  static String get estimateNote => _t(
+      "These values are estimates. Tap a name to see how it is measured, or the pencil to correct it.",
+      "यी मान अनुमान हुन्। कसरी नापिन्छ हेर्न नाम थिच्नुहोस्, सच्याउन पेन्सिल थिच्नुहोस्।");
+  static String get edited => _t("Edited", "सच्याइएको");
+  static String get editValue => _t("Edit", "सच्याउनुहोस्");
+  static String get shareWithTailor => _t("Share with tailor", "दर्जीलाई पठाउनुहोस्");
+  static String get progress => _t("Progress", "प्रगति");
+  static String get shoeSize => _t("Shoe size", "जुत्ताको साइज");
+  static String measureName(String key) => switch (key) {
+        'height' => height,
+        'chest' => chest,
+        'waist' => waist,
+        'hip' => hip,
+        'shoulder' => shoulder,
+        'sleeve' => sleeve,
+        'inseam' => inseam,
+        _ => key,
+      };
+
+  // Correct a value by hand (US-040)
+  static String editMeasure(String label) => _t("Edit $label", "$label सच्याउनुहोस्");
+  static String get enterANumber => _t("Enter a number.", "अंक लेख्नुहोस्।");
+  static String valueRange(String low, String high) =>
+      _t("Enter a value between $low and $high.", "$low देखि $high बीचको मान लेख्नुहोस्।");
+  static String get measurementUpdated => _t("Measurement updated", "नाप अपडेट भयो");
+
+  // How each measurement is taken (US-041)
+  static String howToMeasure(String label) => _t("How to measure $label", "$label कसरी नाप्ने");
+
+  // Share with a tailor (US-042)
+  static String get tailorSheetTitle => _t("Share with your tailor", "दर्जीलाई नाप पठाउनुहोस्");
+  static String get tailorSheetHelp => _t("Choose what to send. Only text is shared, never a photo.",
+      "के पठाउने छान्नुहोस्। फोटो होइन, अक्षर मात्र जान्छ।");
+  static String get tailorHeading => _t("Body measurements from NAAP", "नापबाट शरीरको नाप");
+  static String get nameLabel => _t("Name", "नाम");
+  static String get dateLabel => _t("Date", "मिति");
+  static String get unitsLabel => _t("Units", "एकाइ");
+  static String get share => _t("Share", "पठाउनुहोस्");
+  static String get copyText => _t("Copy text", "कपी गर्नुहोस्");
+  static String get copied => _t("Copied", "कपी भयो");
+  static String get chooseAtLeastOne => _t("Choose at least one measurement.", "कम्तीमा एउटा नाप छान्नुहोस्।");
+
+  // Family profiles (US-043)
+  static String get familyProfiles => _t("Family profiles", "परिवारको प्रोफाइल");
+  static String get familyHelp => _t(
+      "Keep measurements for the people you shop for. Choose a person to see their sizes, or scan them to save their measurements under their name.",
+      "तपाईंले किनमेल गरिदिने मान्छेको नाप राख्नुहोस्। साइज हेर्न मान्छे छान्नुहोस्, वा स्क्यान गरेर उनकै नाममा नाप सेभ गर्नुहोस्।");
+  static String get addPerson => _t("Add person", "मान्छे थप्नुहोस्");
+  static String get personAdded => _t("Person added", "मान्छे थपियो");
+  static String get enterPersonName => _t("Enter their name.", "उनको नाम लेख्नुहोस्।");
+  static String get relationship => _t("Relationship", "नाता");
+  static String relationName(Relation r) => switch (r) {
+        Relation.spouse => _t("Husband or wife", "श्रीमान् वा श्रीमती"),
+        Relation.child => _t("Child", "छोराछोरी"),
+        Relation.parent => _t("Parent", "आमाबुबा"),
+        Relation.sibling => _t("Brother or sister", "दाजुभाइ वा दिदीबहिनी"),
+        Relation.other => _t("Other", "अन्य"),
+      };
+  static String get familyHeightHelp => _t("Used as the scale when you scan them.", "स्क्यान गर्दा यही उचाइलाई आधार मानिन्छ।");
+  static String get familyHeightRange =>
+      _t("Height should be between 50 cm and 230 cm.", "उचाइ 50 cm देखि 230 cm बीच हुनुपर्छ।");
+  static String get me => _t("Me", "म");
+  static String get shoppingFor => _t("Shopping for", "कसका लागि किन्दै");
+  static String nowShoppingFor(String name) => _t("Now shopping for $name", "अब $name का लागि किन्दै");
+  static String get manageFamily => _t("Manage family profiles", "परिवारको प्रोफाइल मिलाउनुहोस्");
+  static String get noFamilyYet => _t("No family members yet", "अहिलेसम्म परिवारको कोही छैन");
+  static String get scanThisPerson => _t("Scan", "स्क्यान");
+  static String get delete => _t("Delete", "मेटाउनुहोस्");
+  static String deletePersonTitle(String name) => _t("Delete $name?", "$name लाई हटाउने?");
+  static String get deletePersonBody => _t(
+      "Their measurements, scans and avatar will be removed. This can't be undone.",
+      "उनको नाप, स्क्यान र अवतार मेटिनेछ। यो फिर्ता हुँदैन।");
+  static String get sizesHeading => _t("Sizes", "साइज");
+
+  // Progress chart (US-044)
+  static String get needSecondScan => _t(
+      "You need a second scan to see a chart. Scan again in a few weeks to follow your progress.",
+      "चार्ट हेर्न अर्को स्क्यान चाहिन्छ। प्रगति हेर्न केही हप्तापछि फेरि स्क्यान गर्नुहोस्।");
+  static String changeSinceFirst(String change) => _t("Change since first scan: $change", "पहिलो स्क्यानदेखि फरक: $change");
+  static String get tapAPoint => _t("Tap a point to see its date and value.", "मिति र मान हेर्न बिन्दु थिच्नुहोस्।");
+
+  // Shoe size from A4 paper (US-045)
+  static String get footHowTitle => _t("Measure your foot on A4 paper", "A4 कागजमा खुट्टा नाप्नुहोस्");
+  static String get footStep1 => _t("Put a sheet of A4 paper on the floor with its short edge against a wall.",
+      "A4 कागज भुइँमा राख्नुहोस्, छोटो किनारा भित्तामा टाँसेर।");
+  static String get footStep2 => _t("Stand on it barefoot with your heel touching the wall.",
+      "खाली खुट्टा कुर्कुच्चा भित्तामा टाँसेर कागजमाथि उभिनुहोस्।");
+  static String get footStep3 => _t("Take the photo from straight above, with all four corners of the paper in view.",
+      "कागजका चारै कुना देखिने गरी ठीक माथिबाट फोटो खिच्नुहोस्।");
+  static String get chooseFromGallery => _t("Choose from gallery", "ग्यालेरीबाट छान्नुहोस्");
+  static String tapCorners(int n) => _t("Tap corner $n of 4 of the paper", "कागजको कुना $n/4 थिच्नुहोस्");
+  static String get tapHeel => _t("Tap the back of your heel", "कुर्कुच्चाको पछाडिको भाग थिच्नुहोस्");
+  static String get tapToe => _t("Tap the tip of your longest toe", "सबैभन्दा लामो औंलाको टुप्पो थिच्नुहोस्");
+  static String get paperNotInPhoto => _t(
+      "The whole A4 sheet must be in the photo. Please retake it with some floor showing around the paper.",
+      "पूरै A4 कागज फोटोमा हुनुपर्छ। कागज वरिपरि भुइँ देखिने गरी फेरि खिच्नुहोस्।");
+  static String get paperCornersAgain => _t("Those points don't make a sheet of paper. Tap the four corners again.",
+      "ती बिन्दुले कागजको आकार बनाएनन्। चारै कुना फेरि थिच्नुहोस्।");
+  static String get footTapAgain => _t("That length doesn't look right. Tap the heel and toe again.",
+      "यो लम्बाइ मिलेन। कुर्कुच्चा र औंला फेरि थिच्नुहोस्।");
+  static String get undoTap => _t("Undo", "पछाडि फर्कनुहोस्");
+  static String get retakePhoto => _t("Retake photo", "फोटो फेरि खिच्नुहोस्");
+  static String get footLength => _t("Foot length", "खुट्टाको लम्बाइ");
+  static String get usMen => _t("US men", "US पुरुष");
+  static String get usWomen => _t("US women", "US महिला");
+  static String get shoeSizeNote => _t("Sizes differ a little between brands, so check the brand's own chart as well.",
+      "ब्रान्डअनुसार साइज अलिकति फरक हुन्छ, त्यसैले ब्रान्डको आफ्नै चार्ट पनि हेर्नुहोस्।");
+  static String get measureAgain => _t("Measure again", "फेरि नाप्नुहोस्");
 }

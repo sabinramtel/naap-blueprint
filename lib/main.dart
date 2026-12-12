@@ -1,11 +1,16 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'constants/app_colors.dart';
+import 'firebase_options.dart';
 import 'screens/splash_screen.dart';
 import 'services/language_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Connects to the NAAP Firebase project (naap-48a5d). The settings were
+  // made by `flutterfire configure`; Android only for now.
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   // US-016: open in the language chosen last time.
   await LanguageController.instance.load();
   runApp(const NaapApp());

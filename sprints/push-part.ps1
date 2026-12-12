@@ -1,16 +1,16 @@
-# push-part.ps1 (Windows)
+﻿# push-part.ps1 (Windows)
 # Pushes one person's part of one sprint to the new NAAP repo, one commit per file, on that person's branch.
 # The list of files is in plan.txt next to this script.
 # Run from anywhere:
 #   powershell -ExecutionPolicy Bypass -File "$HOME\Downloads\NAAP_Blueprint\sprints\push-part.ps1" Sabin 1 -From "$HOME\StudioProjects\naap"
-# -From is the project folder to take the files from. Without it, Sprint 1 uses sprints\sprint-1.
+# -From is the project folder to take the files from. Without it, Sprints 1, 3 and 4 use sprints\sprint-N.
 # -Stories pushes only some stories, for example -Stories US-013,US-014,setup
 #   ("setup" means the shared files whose message has no story number). Leave it out to push everything left.
 param([string]$Person, [string]$Sprint, [string]$From, [string[]]$Stories)
 
-$order = @('1|Sabin', '1|Rujab', '1|Unish', '2|Sabin', '2|Rujab', '2|Unish', '3|Sabin', '3|Unish')
+$order = @('1|Sabin', '1|Rujab', '1|Unish', '2|Sabin', '2|Rujab', '2|Unish', '3|Sabin', '3|Unish', '3|Rujab', 'B|Sabin', 'B|Rujab', 'B|Unish', '4|Sabin', '4|Unish', '4|Rujab')
 $names = @{ sabin = 'Sabin'; rujab = 'Rujab'; unish = 'Unish' }
-if (-not $Person -or -not $names.ContainsKey($Person.ToLower()) -or $Sprint -notin @('1', '2', '3')) {
+if (-not $Person -or -not $names.ContainsKey($Person.ToLower()) -or $Sprint -notin @('1', '2', '3', '4', 'B')) {
   Write-Host 'Say who and which sprint, for example:  push-part.ps1 Sabin 1'; exit 1
 }
 $Person = $names[$Person.ToLower()]
@@ -30,7 +30,7 @@ if ($Stories) {
   })
   Write-Host "Only these stories: $($Stories -join ', ') ($($mine.Count) files)"
 }
-$fromDir = if ($From) { $From } elseif ($Sprint -eq '1') { Join-Path $PSScriptRoot 'sprint-1' } elseif ($Sprint -eq '3') { Join-Path $PSScriptRoot 'sprint-3' } else { $root }
+$fromDir = if ($From) { $From } elseif ($Sprint -eq '1') { Join-Path $PSScriptRoot 'sprint-1' } elseif ($Sprint -in @('3', '4')) { Join-Path $PSScriptRoot "sprint-$Sprint" } elseif ($Sprint -eq 'B') { Join-Path $PSScriptRoot 'backend' } else { $root }
 if (-not (Test-Path $fromDir)) { Write-Host "Can't find $fromDir. Nothing changed."; exit 1 }
 Write-Host "Taking the files from $fromDir"
 

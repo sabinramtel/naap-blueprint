@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app_flow.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_strings.dart';
 import '../../data/brands.dart';
+import '../../repo/team_repo.dart';
 import '../../services/profile_store.dart';
-import '../../widgets/setup_step_scaffold.dart';
 
 /// US-015: choose the brands you buy, with search as you type,
 /// a count on the button and a way to ask for a missing brand.
@@ -20,8 +19,6 @@ class BrandScreen extends StatefulWidget {
 }
 
 class _BrandScreenState extends State<BrandScreen> {
-  static const String _requestsKey = 'naap_brand_requests';
-
   final searchController = TextEditingController();
   final Set<String> picked = {};
   List<Brand> shown = Brands.all;
@@ -63,10 +60,8 @@ class _BrandScreenState extends State<BrandScreen> {
     );
     nameController.dispose();
     if (name == null || name.isEmpty) return;
-    // Local mode keeps requests on the phone. With Firebase they go to the team.
-    final prefs = await SharedPreferences.getInstance();
-    final list = prefs.getStringList(_requestsKey) ?? <String>[];
-    await prefs.setStringList(_requestsKey, [...list, name]);
+    // Goes to the team's brandRequests list in Firestore.
+    TeamRepo.instance.requestBrand(name);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.brandRequested(name))));
   }
@@ -128,20 +123,76 @@ class _BrandScreenState extends State<BrandScreen> {
             child: shown.isEmpty
                 ? Center(child: Text(AppStrings.noBrandsMatch, style: const TextStyle(color: AppColors.textSecondary)))
                 : ListView.builder(
-                    itemCount: shown.length,
-                    itemBuilder: (context, i) {
-                      final brand = shown[i];
-                      return CheckboxListTile(
-                        value: picked.contains(brand.id),
-                        title: Text(brand.name),
-                        controlAffinity: ListTileControlAffinity.trailing,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                        onChanged: (on) => setState(() => on == true ? picked.add(brand.id) : picked.remove(brand.id)),
-                      );
-                    },
-                  ),
+              itemCount: shown.length,
+              itemBuilder: (context, i) {
+                final brand = shown[i];
+                return CheckboxListTile(
+                  value: picked.contains(brand.id),
+                  title: Text(brand.name),
+                  controlAffinity: ListTileControlAffinity.trailing,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                  onChanged: (on) => setState(() => on == true ? picked.add(brand.id) : picked.remove(brand.id)),
+                );
+              },
+            ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+enum SetupStep { brands, measurements, profile, height, fit, styles }
+
+class SetupStepScaffold extends StatelessWidget {
+  final SetupStep step;
+  final bool editing;
+  final String title;
+  final String help;
+  final bool loading;
+  final VoidCallback onContinue;
+  final String? buttonLabel;
+  final Widget? footer;
+  final Widget child;
+
+  const SetupStepScaffold({
+    super.key,
+    required this.step,
+    required this.editing,
+    required this.title,
+    required this.help,
+    required this.loading,
+    required this.onContinue,
+    this.buttonLabel,
+    this.footer,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(help, style: const TextStyle(color: AppColors.textSecondary)),
+            const SizedBox(height: 16),
+            Expanded(child: child),
+            if (footer != null) footer!,
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: loading ? null : onContinue,
+                child: loading
+                    ? const CircularProgressIndicator(color: Colors.white)
+                    : Text(buttonLabel ?? AppStrings.continueText),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

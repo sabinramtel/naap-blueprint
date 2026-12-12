@@ -6,9 +6,9 @@ import '../services/auth_service.dart';
 import '../utils/validators.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/primary_button.dart';
-import 'reset_password_screen.dart';
 
-/// US-004: ask for a reset link. The message is the same whether or not the email
+/// US-004: ask for a reset link. Firebase emails it, and the link opens a page
+/// to choose a new password. The message is the same whether or not the email
 /// has an account, so nobody can use this screen to find out who is registered.
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -26,7 +26,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Future<void> _send() async {
     if (!formKey.currentState!.validate()) return;
     setState(() => loading = true);
-    await AuthService.instance.sendPasswordReset(emailController.text);
+    try {
+      await AuthService.instance.sendPasswordReset(emailController.text);
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      setState(() => loading = false);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      return;
+    }
     if (!mounted) return;
     setState(() {
       loading = false;
@@ -76,13 +83,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Text(AppStrings.resetSentMessage),
-                  ),
-                  // Local mode only: stands in for tapping the link in the email.
-                  TextButton(
-                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => ResetPasswordScreen(token: AuthService.instance.lastDemoResetToken ?? ''),
-                    )),
-                    child: Text(AppStrings.openResetLinkDemo),
                   ),
                 ],
               ],

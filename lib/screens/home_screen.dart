@@ -12,6 +12,7 @@ import '../widgets/notification_bell.dart';
 import '../widgets/offline_banner.dart';
 import '../widgets/product_card.dart';
 import '../widgets/promo_banner.dart';
+import '../widgets/shopping_for_chip.dart';
 import '../widgets/size_card_carousel.dart';
 import '../widgets/skeleton_box.dart';
 import '../widgets/start_scan_card.dart';
@@ -128,7 +129,8 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(AppStrings.hi(firstName), style: const TextStyle(fontWeight: FontWeight.w700)),
-        actions: const [NotificationBell(), SizedBox(width: 8)],
+        // US-043: who the sizes and picks are for.
+        actions: const [ShoppingForChip(), SizedBox(width: 4), NotificationBell(), SizedBox(width: 8)],
       ),
       body: RefreshIndicator(
         onRefresh: _load,

@@ -1,94 +1,65 @@
-import 'dart:convert';
-
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/measurements.dart';
 import '../models/scan_record.dart';
+import '../repo/scan_repo.dart';
+import 'family_store.dart';
 import 'measurement_store.dart';
 
-/// Persists the full list of body scans for one account (US-036).
+/// Every body scan for one account (US-036), saved in Firestore through
+/// ScanRepo (users/{uid}/people/{owner}/scans). Only the numbers are saved,
+/// never the photos. US-043: [owner] is 'me' or the family member being
+/// shopped for, so each person has their own history.
 ///
-/// Design decisions:
-/// • One SharedPreferences key per email, holding a JSON array — same pattern
-///   as [MeasurementStore] so the two services stay consistent.
-/// • Newest scan is always index 0 (sorted descending on [ScanRecord.scannedAt]).
-/// • On [save], the new scan also overwrites [MeasurementStore] so Home's size
-///   card updates automatically (US-036 AC1: new results become current).
-/// • [revision] fires on every mutation so History and Home rebuild.
+/// - Newest scan first: Firestore sorts on scannedAt, so the app doesn't.
+/// - A new scan also becomes the current measurements, so Home's size card
+///   updates (US-036 AC1).
+/// - [revision] goes up on every change so History and Home rebuild.
+///
+/// [email] stays in the signatures so the screens didn't change. The data
+/// always belongs to the signed-in account.
 class ScanHistoryStore {
   ScanHistoryStore._();
   static final ScanHistoryStore instance = ScanHistoryStore._();
 
   final ValueNotifier<int> revision = ValueNotifier<int>(0);
 
-  String _keyFor(String email) =>
-      'naap_scan_history_${email.toLowerCase()}';
+  Future<String> _owner(String email) => FamilyStore.instance.ownerId(email);
 
-  // ── Read ──────────────────────────────────────────────────────────────────
-
-  /// Returns all scans for [email], newest first. Empty list if none.
+  /// All scans, newest first. Empty when there are none or nobody is signed in.
   Future<List<ScanRecord>> loadAll(String email) async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_keyFor(email));
-    if (raw == null) return [];
-    final list = jsonDecode(raw) as List<dynamic>;
-    final records = list
-        .map((e) => ScanRecord.fromJson(e as Map<String, dynamic>))
-        .toList()
-      ..sort((a, b) => b.scannedAt.compareTo(a.scannedAt));
-    return records;
+    final list = await ScanRepo.instance.list(await _owner(email));
+    return [for (final json in list) ScanRecord.fromJson(json)];
   }
 
-  // ── Write ─────────────────────────────────────────────────────────────────
-
-  /// Appends a new scan and makes it the current measurement.
-  ///
-  /// US-036 AC1: "new results become my current measurements."
+  /// Saves a new scan and makes it the current measurement (US-036 AC1).
   Future<void> save(String email, Measurements measurements) async {
+    final now = DateTime.now();
     final record = ScanRecord(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      scannedAt: DateTime.now(),
+      id: now.millisecondsSinceEpoch.toString(),
+      scannedAt: now,
       measurements: measurements,
     );
-
-    final existing = await loadAll(email);
-    existing.insert(0, record);
-
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      _keyFor(email),
-      jsonEncode(existing.map((r) => r.toJson()).toList()),
-    );
-
-    // Keep MeasurementStore in sync so Home's size card refreshes (US-036 AC1).
+    ScanRepo.instance.add(await _owner(email), record.id, record.toJson());
     await MeasurementStore.instance.save(email, measurements);
-
     revision.value++;
   }
 
-  /// Permanently deletes one scan by [id] (US-036 AC4).
-  /// Returns false if no record with that id was found.
+  /// Permanently deletes one scan (US-036 AC4). Returns false if it wasn't found.
+  /// When the newest scan goes, the next one becomes current, or none at all.
   Future<bool> delete(String email, String id) async {
     final existing = await loadAll(email);
     final before = existing.length;
     existing.removeWhere((r) => r.id == id);
     if (existing.length == before) return false;
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      _keyFor(email),
-      jsonEncode(existing.map((r) => r.toJson()).toList()),
-    );
+    ScanRepo.instance.delete(await _owner(email), id);
 
-    // If we deleted the most-recent scan, promote the next one (or clear).
     if (existing.isNotEmpty) {
       await MeasurementStore.instance.save(email, existing.first.measurements);
     } else {
-      await prefs.remove('naap_measurements_${email.toLowerCase()}');
-      MeasurementStore.instance.revision.value++;
+      await MeasurementStore.instance.clear(email);
     }
-
     revision.value++;
     return true;
   }

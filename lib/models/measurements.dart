@@ -13,6 +13,13 @@ class Measurements {
   final DateTime takenAt;
   final bool isSample;
 
+  /// Names of the values the person corrected by hand (US-040), for example
+  /// {'waist'}. The list shows "Edited" beside them.
+  final Set<String> edited;
+
+  /// The six keys in the order they are listed on screen.
+  static const List<String> keys = ['chest', 'waist', 'hip', 'shoulder', 'inseam', 'sleeve'];
+
   const Measurements({
     required this.chest,
     required this.waist,
@@ -22,7 +29,37 @@ class Measurements {
     required this.sleeve,
     required this.takenAt,
     this.isSample = false,
+    this.edited = const {},
   });
+
+  /// The value for one of [keys]. A switch over six names: O(1).
+  double valueOf(String key) => switch (key) {
+        'chest' => chest,
+        'waist' => waist,
+        'hip' => hip,
+        'shoulder' => shoulder,
+        'inseam' => inseam,
+        'sleeve' => sleeve,
+        _ => throw ArgumentError('Unknown measurement: $key'),
+      };
+
+  /// A copy with one value replaced by hand and marked as edited (US-040).
+  /// The scan date stays the same, so the screen still shows when the scan was.
+  Measurements copyWithValue(String key, double cm) {
+    double pick(String k, double old) => k == key ? cm : old;
+    valueOf(key); // throws for an unknown key before anything is built
+    return Measurements(
+      chest: pick('chest', chest),
+      waist: pick('waist', waist),
+      hip: pick('hip', hip),
+      shoulder: pick('shoulder', shoulder),
+      inseam: pick('inseam', inseam),
+      sleeve: pick('sleeve', sleeve),
+      takenAt: takenAt,
+      isSample: isSample,
+      edited: {...edited, key},
+    );
+  }
 
   /// Average body ratios to height. Six multiplications: O(1).
   factory Measurements.sample(int heightCm, {DateTime? now}) {
@@ -48,6 +85,7 @@ class Measurements {
         'sleeve': sleeve,
         'takenAt': takenAt.millisecondsSinceEpoch,
         'isSample': isSample,
+        'edited': edited.toList(),
       };
 
   factory Measurements.fromJson(Map<String, dynamic> json) => Measurements(
@@ -59,5 +97,6 @@ class Measurements {
         sleeve: (json['sleeve'] as num).toDouble(),
         takenAt: DateTime.fromMillisecondsSinceEpoch(json['takenAt'] as int),
         isSample: (json['isSample'] as bool?) ?? false,
+        edited: {for (final k in (json['edited'] as List<dynamic>?) ?? const []) k as String},
       );
 }

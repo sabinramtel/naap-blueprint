@@ -1,12 +1,16 @@
 import 'dart:convert';
-import 'dart:math';
 
-import 'package:crypto/crypto.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/app_strings.dart';
 import '../models/naap_user.dart';
+import '../repo/auth_repo.dart';
+import '../repo/profile_repo.dart';
 import '../utils/login_guard.dart';
+import 'language_controller.dart';
 import 'session_store.dart';
 
 /// Error shown to the user. [code] is for tests and logs, [message] is for the screen.
@@ -21,99 +25,99 @@ class AuthException implements Exception {
   String toString() => 'AuthException($code): $message';
 }
 
-/// Sprint 1 accounts (US-001 to US-008).
+/// Accounts (US-001 to US-008). The screens call the same methods as before;
+/// the Firebase calls themselves live in lib/repo/auth_repo.dart.
 ///
-/// LOCAL MODE: this version keeps accounts on the phone so the team can run and test
-/// the screens before Firebase is set up. Emails (verification, password reset) cannot
-/// really be sent in local mode, so the screens offer a "demo" button that does what
-/// the email link would do. When the team connects Firebase, only this file changes:
-/// the screens call the same methods.
-///
-/// Storage layout: one key per email, so finding a user is O(1) instead of
-/// loading and searching a list of all users.
+/// What this service adds on top of Firebase:
+/// - Firebase's error codes become the messages the screens already show.
+/// - The 5-tries lockout (US-003) is kept per phone, like before.
+/// - The 30-day session (US-005): Firebase would keep someone signed in
+///   forever, so the splash screen signs them out after 30 days.
+/// - The name and email are saved in users/{uid} through ProfileRepo.
 class AuthService {
   AuthService._();
   static final AuthService instance = AuthService._();
 
-  static const Duration resetLinkLifetime = Duration(minutes: 30);
-
+  final AuthRepo _repo = AuthRepo.instance;
   final SessionStore _session = SessionStore();
-  final Random _random = Random.secure();
 
   NaapUser? _currentUser;
   NaapUser? get currentUser => _currentUser;
 
-  /// Only used in local mode so the demo button can open the "email link".
-  String? lastDemoResetToken;
-
-  String _userKey(String email) => 'naap_user_${email.trim().toLowerCase()}';
+  String get _language => LanguageController.instance.isNepali ? 'ne' : 'en';
   String _guardKey(String email) => 'naap_guard_${email.trim().toLowerCase()}';
-  String _resetKey(String token) => 'naap_reset_$token';
 
-  // ---------- password hashing ----------
-
-  String _newSalt() {
-    final bytes = List<int>.generate(16, (_) => _random.nextInt(256));
-    return base64UrlEncode(bytes);
-  }
-
-  /// SHA-256 of salt + password. The salt makes two equal passwords produce
-  /// different hashes, so a stolen copy of the store can't be matched against a table.
-  String _hash(String salt, String password) =>
-      sha256.convert(utf8.encode('$salt:$password')).toString();
-
-  /// Compares two hashes in constant time, so timing doesn't leak how many characters matched.
-  bool _sameHash(String a, String b) {
-    if (a.length != b.length) return false;
-    var diff = 0;
-    for (var i = 0; i < a.length; i++) {
-      diff |= a.codeUnitAt(i) ^ b.codeUnitAt(i);
-    }
-    return diff == 0;
-  }
-
-  Future<Map<String, dynamic>?> _readUser(SharedPreferences prefs, String email) async {
-    final raw = prefs.getString(_userKey(email));
-    if (raw == null) return null;
-    return jsonDecode(raw) as Map<String, dynamic>;
-  }
-
-  Future<void> _writeUser(SharedPreferences prefs, String email, Map<String, dynamic> data) =>
-      prefs.setString(_userKey(email), jsonEncode(data));
-
-  NaapUser _toUser(String email, Map<String, dynamic> data) => NaapUser(
-        name: data['name'] as String,
-        email: email.trim().toLowerCase(),
-        emailVerified: (data['verified'] as bool?) ?? false,
+  NaapUser _toUser(User u, {String? name}) => NaapUser(
+        uid: u.uid,
+        name: name ?? u.displayName ?? (u.email ?? '').split('@').first,
+        email: (u.email ?? '').toLowerCase(),
+        emailVerified: u.emailVerified,
       );
+
+  Future<NaapUser> _signedIn(User u, {String? name}) async {
+    final user = _toUser(u, name: name);
+    _currentUser = user;
+    await _session.save(user.email);
+    ProfileRepo.instance.saveAccount(name: user.name, email: user.email);
+    return user;
+  }
+
+  /// Turns Firebase's error codes into the messages the screens show.
+  AuthException _translate(FirebaseAuthException e) {
+    switch (e.code) {
+      case 'email-already-in-use':
+        return AuthException('email-taken', AppStrings.emailTaken);
+      case 'invalid-credential':
+      case 'wrong-password':
+      case 'user-not-found':
+      case 'invalid-email':
+        return AuthException('wrong-credentials', AppStrings.wrongCredentials);
+      case 'too-many-requests':
+        return AuthException('locked', AppStrings.tooManyTries(LoginGuard.describe(LoginGuard.lockTime)),
+            retryAfter: LoginGuard.lockTime);
+      case 'weak-password':
+        return AuthException('weak-password', AppStrings.weakPassword);
+      case 'network-request-failed':
+        return AuthException('offline', AppStrings.needInternet);
+      case 'user-disabled':
+        return AuthException('disabled', AppStrings.accountDisabled);
+      case 'expired-action-code':
+      case 'invalid-action-code':
+        return AuthException('reset-expired', AppStrings.resetExpired);
+      default:
+        debugPrint('Firebase auth error ${e.code}: ${e.message}');
+        return AuthException(e.code, AppStrings.somethingWentWrong);
+    }
+  }
 
   // ---------- US-001 sign up ----------
 
   Future<NaapUser> signUp({required String name, required String email, required String password}) async {
-    final prefs = await SharedPreferences.getInstance();
-    if (await _readUser(prefs, email) != null) {
-      throw AuthException('email-taken', AppStrings.emailTaken);
+    try {
+      final u = await _repo.createAccount(name: name, email: email, password: password);
+      final user = await _signedIn(u, name: name.trim());
+      await sendVerificationEmail();
+      return user;
+    } on FirebaseAuthException catch (e) {
+      throw _translate(e);
     }
-    final salt = _newSalt();
-    final data = {
-      'name': name.trim(),
-      'salt': salt,
-      'hash': _hash(salt, password),
-      'verified': false,
-      'createdAt': DateTime.now().millisecondsSinceEpoch,
-    };
-    await _writeUser(prefs, email, data);
-    final user = _toUser(email, data);
-    _currentUser = user;
-    await _session.save(user.email);
-    await sendVerificationEmail();
-    return user;
   }
 
   // ---------- US-002 Google ----------
 
   Future<NaapUser> signInWithGoogle() async {
-    throw AuthException('google-needs-firebase', AppStrings.googleNeedsFirebase);
+    try {
+      final result = await _repo.signInWithGoogle();
+      return await _signedIn(result.user, name: result.name);
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        throw AuthException('google-cancelled', AppStrings.googleCancelled);
+      }
+      debugPrint('Google sign-in error ${e.code}: ${e.description}');
+      throw AuthException('google-failed', AppStrings.googleFailed);
+    } on FirebaseAuthException catch (e) {
+      throw _translate(e);
+    }
   }
 
   // ---------- US-003 log in with lockout ----------
@@ -131,82 +135,70 @@ class AuthService {
 
     final wait = guard.remainingLock(now);
     if (wait != null) {
-      throw AuthException('locked', AppStrings.tooManyTries(LoginGuard.describe(wait)),
-          retryAfter: wait);
+      throw AuthException('locked', AppStrings.tooManyTries(LoginGuard.describe(wait)), retryAfter: wait);
     }
 
-    final data = await _readUser(prefs, email);
-    if (data == null || !_sameHash(_hash(data['salt'] as String, password), data['hash'] as String)) {
-      // Count failures even for unknown emails, so the response never reveals which emails exist.
-      final lockedNow = guard.recordFailure(now);
+    try {
+      final u = await _repo.signIn(email: email, password: password);
+      guard.recordSuccess();
       await prefs.setString(_guardKey(email), jsonEncode(guard.toJson()));
-      if (lockedNow) {
-        throw AuthException('locked',
-            AppStrings.tooManyTries(LoginGuard.describe(LoginGuard.lockTime)),
-            retryAfter: LoginGuard.lockTime);
+      return await _signedIn(u);
+    } on FirebaseAuthException catch (e) {
+      final error = _translate(e);
+      if (error.code == 'wrong-credentials') {
+        // Count failures even for unknown emails, so the answer never reveals which emails exist.
+        final lockedNow = guard.recordFailure(now);
+        await prefs.setString(_guardKey(email), jsonEncode(guard.toJson()));
+        if (lockedNow) {
+          throw AuthException('locked', AppStrings.tooManyTries(LoginGuard.describe(LoginGuard.lockTime)),
+              retryAfter: LoginGuard.lockTime);
+        }
       }
-      throw AuthException('wrong-credentials', AppStrings.wrongCredentials);
+      throw error;
     }
-
-    guard.recordSuccess();
-    await prefs.setString(_guardKey(email), jsonEncode(guard.toJson()));
-    final user = _toUser(email, data);
-    _currentUser = user;
-    await _session.save(user.email);
-    return user;
   }
 
   // ---------- US-004 password reset ----------
 
-  /// Always finishes the same way whether or not the email exists (no account leak).
+  /// Firebase emails a link that opens a page to choose a new password. The
+  /// link works once and expires after an hour. The screen shows the same
+  /// message whether or not the email has an account (no account leak).
   Future<void> sendPasswordReset(String email) async {
-    final prefs = await SharedPreferences.getInstance();
-    lastDemoResetToken = null;
-    if (await _readUser(prefs, email) == null) return;
-    final token = base64UrlEncode(List<int>.generate(24, (_) => _random.nextInt(256)));
-    await prefs.setString(
-      _resetKey(token),
-      jsonEncode({
-        'email': email.trim().toLowerCase(),
-        'expiresAt': DateTime.now().add(resetLinkLifetime).millisecondsSinceEpoch,
-      }),
-    );
-    lastDemoResetToken = token; // In Firebase mode this token arrives by email instead.
+    try {
+      await _repo.sendPasswordReset(email, languageCode: _language);
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'network-request-failed') throw _translate(e);
+      // Unknown email and similar: say nothing, so nobody can test which emails exist.
+    }
   }
 
+  /// For a reset code typed into the app instead of using the email page.
   Future<void> resetPassword({required String token, required String newPassword}) async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_resetKey(token));
-    if (raw == null) throw AuthException('reset-expired', AppStrings.resetExpired);
-    final info = jsonDecode(raw) as Map<String, dynamic>;
-    await prefs.remove(_resetKey(token)); // a link works once
-    final expiresAt = DateTime.fromMillisecondsSinceEpoch(info['expiresAt'] as int);
-    if (!DateTime.now().isBefore(expiresAt)) {
-      throw AuthException('reset-expired', AppStrings.resetExpired);
+    try {
+      await _repo.confirmPasswordReset(code: token, newPassword: newPassword);
+    } on FirebaseAuthException catch (e) {
+      throw _translate(e);
     }
-    final email = info['email'] as String;
-    final data = await _readUser(prefs, email);
-    if (data == null) throw AuthException('reset-expired', AppStrings.resetExpired);
-    final salt = _newSalt();
-    data['salt'] = salt;
-    data['hash'] = _hash(salt, newPassword);
-    await _writeUser(prefs, email, data);
-    await prefs.remove(_guardKey(email));
   }
 
   // ---------- US-005 stay logged in ----------
 
-  /// Called by the splash screen. Returns the user if a session younger than 30 days exists.
+  /// Called by the splash screen. Returns the user when Firebase still has
+  /// them signed in and the 30-day session hasn't run out.
   Future<NaapUser?> restoreSession() async {
+    final u = await _repo.savedUser();
+    if (u == null) return null;
     final email = await _session.readValidEmail();
-    if (email == null) return null;
-    final prefs = await SharedPreferences.getInstance();
-    final data = await _readUser(prefs, email);
-    if (data == null) {
-      await _session.clear();
+    if (email == null || email != (u.email ?? '').toLowerCase()) {
+      await logOut();
       return null;
     }
-    _currentUser = _toUser(email, data);
+    try {
+      await _repo.reloadVerified(); // picks up a verification done in the email meanwhile
+    } catch (_) {
+      // Offline: carry on with what the phone knows.
+    }
+    _currentUser = _toUser(_repo.currentUser ?? u);
     return _currentUser;
   }
 
@@ -215,42 +207,42 @@ class AuthService {
   Future<void> logOut() async {
     _currentUser = null;
     await _session.clear();
+    await _repo.signOut();
   }
 
   // ---------- US-007 email verification ----------
 
   Future<void> sendVerificationEmail() async {
-    // Firebase mode: currentUser.sendEmailVerification(). Local mode has nothing to send.
+    try {
+      await _repo.sendVerificationEmail(languageCode: _language);
+    } on FirebaseAuthException catch (e) {
+      throw _translate(e);
+    }
   }
 
-  /// Local-mode stand-in for tapping the link in the email.
-  Future<void> markEmailVerifiedDemo() async {
-    final user = _currentUser;
-    if (user == null) return;
-    final prefs = await SharedPreferences.getInstance();
-    final data = await _readUser(prefs, user.email);
-    if (data == null) return;
-    data['verified'] = true;
-    await _writeUser(prefs, user.email, data);
-    _currentUser = user.copyWith(emailVerified: true);
+  /// After tapping the link in the email, the banner calls this to check.
+  /// Returns true once Firebase says the email is verified.
+  Future<bool> checkEmailVerified() async {
+    final verified = await _repo.reloadVerified();
+    if (verified && _currentUser != null) _currentUser = _currentUser!.copyWith(emailVerified: true);
+    return verified;
   }
 
   // ---------- US-008 change password ----------
 
   Future<void> changePassword({required String currentPassword, required String newPassword}) async {
-    final user = _currentUser;
-    if (user == null) throw AuthException('not-signed-in', AppStrings.logInAgain);
-    final prefs = await SharedPreferences.getInstance();
-    final data = await _readUser(prefs, user.email);
-    if (data == null ||
-        !_sameHash(_hash(data['salt'] as String, currentPassword), data['hash'] as String)) {
+    if (_repo.currentUser?.email == null) throw AuthException('not-signed-in', AppStrings.logInAgain);
+    if (!_repo.hasPassword) throw AuthException('google-account', AppStrings.googleNoPassword);
+    try {
+      await _repo.checkPassword(currentPassword);
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'network-request-failed' || e.code == 'too-many-requests') throw _translate(e);
       throw AuthException('wrong-current', AppStrings.wrongCurrentPassword);
     }
-    final salt = _newSalt();
-    data['salt'] = salt;
-    data['hash'] = _hash(salt, newPassword);
-    data['passwordChangedAt'] = DateTime.now().millisecondsSinceEpoch;
-    await _writeUser(prefs, user.email, data);
-    // Firebase mode: other devices are signed out by revoking their refresh tokens.
+    try {
+      await _repo.updatePassword(newPassword);
+    } on FirebaseAuthException catch (e) {
+      throw _translate(e);
+    }
   }
 }

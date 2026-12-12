@@ -1,6 +1,7 @@
 # sprint|person|file|commit message
 # Sprint 1 files come from sprints/sprint-1. Sprint 2 files come from the project itself.
 # Order: Sprint 1 Sabin, Rujab, Unish, then Sprint 2 Sabin, Rujab, Unish.
+# Sprint "B" is the Firebase backend for Sprints 1 to 3. It goes in before Sprint 4; files come from sprints/backend.
 1|Sabin|pubspec.yaml|Add packages and the assets folder for Sprint 1
 1|Sabin|pubspec.lock|Lock package versions
 1|Sabin|assets/images/google.png|US-002: add Google logo
@@ -115,8 +116,8 @@
 2|Unish|lib/widgets/size_card_carousel.dart|US-026: add swipeable size cards
 3|Sabin|pubspec.yaml|Add camera, pose detection, permission and motion sensor packages
 3|Sabin|lib/constants/app_strings.dart|US-028 to US-035: add English and Nepali text for the body scan
-3|Sabin|android/app/src/main/AndroidManifest.xml|US-034: declare the camera permission
-3|Sabin|ios/Runner/Info.plist|US-034: explain camera use on iPhone
+3|Rujab|android/app/src/main/AndroidManifest.xml|US-034: declare the camera permission
+3|Rujab|ios/Runner/Info.plist|US-034: explain camera use on iPhone
 3|Sabin|lib/models/body_landmarks.dart|US-028: add body points model
 3|Sabin|lib/utils/luma_frame.dart|US-028: read brightness from camera frames
 3|Sabin|lib/services/pose_service.dart|US-028: find body points on the phone with ML Kit
@@ -125,15 +126,15 @@
 3|Sabin|lib/utils/blur_check.dart|US-028: detect blurry photos for the preview
 3|Sabin|test/blur_check_test.dart|US-028: test blur detection
 3|Sabin|lib/services/scan_flow.dart|US-028: add scan steps from phone check to camera
-3|Sabin|lib/utils/capture_countdown.dart|US-031: add 3-second capture countdown
-3|Sabin|test/capture_countdown_test.dart|US-031: test the countdown
+3|Rujab|lib/utils/capture_countdown.dart|US-031: add 3-second capture countdown
+3|Rujab|test/capture_countdown_test.dart|US-031: test the countdown
 3|Sabin|lib/screens/scan/scan_camera_screen.dart|US-028 and US-031: add camera screen with front and side photos and auto capture
-3|Sabin|lib/screens/scan/scan_tips_screen.dart|US-029: add tips before the camera opens
-3|Sabin|lib/screens/body_scan_intro_screen.dart|US-029: start the body scan from the Body scan screen
-3|Sabin|lib/screens/scan/camera_permission_screen.dart|US-034: explain camera access before asking
-3|Sabin|lib/screens/scan/manual_measurements_screen.dart|US-034: enter measurements by hand without the camera
-3|Sabin|lib/screens/scan/scan_processing_screen.dart|US-035: show processing steps with ticks and Try again
-3|Sabin|lib/screens/scan/scan_result_screen.dart|US-035: show results labelled Demo data when estimated from height
+3|Unish|lib/screens/scan/scan_tips_screen.dart|US-029: add tips before the camera opens
+3|Unish|lib/screens/body_scan_intro_screen.dart|US-029: start the body scan from the Body scan screen
+3|Rujab|lib/screens/scan/camera_permission_screen.dart|US-034: explain camera access before asking
+3|Rujab|lib/screens/scan/manual_measurements_screen.dart|US-034: enter measurements by hand without the camera
+3|Unish|lib/screens/scan/scan_processing_screen.dart|US-035: show processing steps with ticks and Try again
+3|Unish|lib/screens/scan/scan_result_screen.dart|US-035: show results labelled Demo data when estimated from height
 3|Unish|lib/utils/framing_check.dart|US-030: check the whole body is inside the outline
 3|Unish|test/framing_check_test.dart|US-030: test the outline check
 3|Unish|lib/widgets/scan/body_outline_overlay.dart|US-030: add front and side body outline that turns green
@@ -142,3 +143,61 @@
 3|Unish|lib/utils/tilt_check.dart|US-032: check the phone is held upright
 3|Unish|test/tilt_check_test.dart|US-032: test the tilt check
 3|Unish|lib/widgets/scan/camera_checks_panel.dart|US-032: show camera checks with green ticks
+4|Sabin|pubspec.yaml|Add share_plus for sending measurements to a tailor
+4|Sabin|lib/constants/app_strings.dart|US-038 to US-045: add English and Nepali text for measurements
+4|Sabin|lib/models/body_measure.dart|US-038: list the seven measurements with their realistic ranges
+4|Sabin|lib/screens/measurements_screen.dart|US-038: show all measurements with scan date, estimate note and empty state
+4|Sabin|lib/utils/tailor_message.dart|US-042: build the text message for a tailor
+4|Sabin|test/tailor_message_test.dart|US-042: test the tailor message
+4|Sabin|lib/widgets/measure/tailor_share_sheet.dart|US-042: choose measurements and share them as text
+4|Sabin|lib/services/scan_flow.dart|US-043: use a family member's height when scanning them
+4|Unish|lib/utils/length_units.dart|US-039: convert between cm and inches with an exact round trip
+4|Unish|test/length_units_test.dart|US-039: test cm and inch conversion
+4|Unish|lib/services/unit_store.dart|US-039: remember the chosen unit
+4|Unish|lib/widgets/measure/unit_toggle.dart|US-039: add cm and in switch
+4|Unish|lib/models/family_member.dart|US-043: add family member model
+4|Unish|test/family_member_test.dart|US-043: test the family member model
+4|Unish|lib/repo/family_repo.dart|US-043: save family members in Firestore
+4|Unish|lib/services/family_store.dart|US-043: save family profiles and who you are shopping for
+4|Unish|lib/services/measurement_store.dart|US-043: keep measurements for each family member
+4|Unish|lib/services/scan_history_store.dart|US-043: keep scan history for each family member
+4|Unish|lib/screens/family_screen.dart|US-043: add family profiles screen
+4|Unish|lib/widgets/shopping_for_chip.dart|US-043: choose who you are shopping for
+4|Unish|lib/screens/home_screen.dart|US-043: show who you are shopping for on Home
+4|Unish|lib/screens/tabs/profile_tab.dart|US-038 and US-043: open My measurements and Family profiles from Profile
+4|Rujab|lib/models/measurements.dart|US-040: mark values corrected by hand
+4|Rujab|lib/widgets/measure/edit_measurement_sheet.dart|US-040: correct a measurement with a range check
+4|Rujab|lib/data/measure_guides.dart|US-041: add tape instructions in English and Nepali
+4|Rujab|lib/widgets/measure/measure_info_sheet.dart|US-041: show where each measurement is taken
+4|Rujab|lib/utils/progress_series.dart|US-044: work out chart points from scan history
+4|Rujab|test/progress_series_test.dart|US-044: test the chart points
+4|Rujab|lib/screens/progress_screen.dart|US-044: add progress line chart
+4|Rujab|lib/utils/foot_geometry.dart|US-045: measure foot length on A4 paper and work out shoe sizes
+4|Rujab|test/foot_geometry_test.dart|US-045: test foot length and shoe sizes
+4|Rujab|lib/screens/foot_scan_screen.dart|US-045: add shoe size screen
+B|Sabin|pubspec.yaml|Backend: add Firebase core, Auth, Firestore and Google sign-in packages
+B|Sabin|android/settings.gradle.kts|Backend: add the Google services Gradle plugin
+B|Sabin|android/app/build.gradle.kts|Backend: read google-services.json and require Android 7.0 for Firebase
+B|Sabin|android/app/google-services.json|Backend: connect the Android app to the NAAP Firebase project
+B|Sabin|firestore.rules|Backend: let each person read and write only their own data
+B|Sabin|lib/repo/firebase_repo.dart|Backend: add the repo folder with shared Firestore access that works offline
+B|Sabin|firebase.json|Backend: save the FlutterFire settings for the NAAP project
+B|Sabin|lib/firebase_options.dart|Backend: add the Firebase settings made by flutterfire configure
+B|Sabin|lib/main.dart|Backend: start Firebase when the app opens
+B|Sabin|lib/models/naap_user.dart|Backend: keep the Firebase account id on the user
+B|Sabin|lib/constants/app_strings.dart|Backend: add English and Nepali text for Firebase sign-in messages
+B|Sabin|lib/screens/forgot_password_screen.dart|US-004: send the real reset email from Firebase
+B|Rujab|lib/repo/auth_repo.dart|Backend: add the auth repo for Firebase Authentication and Google sign-in
+B|Rujab|lib/repo/profile_repo.dart|Backend: add the profile repo for the account record and profile in Firestore
+B|Rujab|lib/repo/team_repo.dart|Backend: add the team repo for feedback and brand requests
+B|Rujab|lib/services/auth_service.dart|US-001 to US-008: sign up, log in, Google, reset and verify with Firebase Auth
+B|Rujab|lib/services/profile_store.dart|US-011 to US-016: save the profile in Firestore
+B|Rujab|lib/screens/setup/brand_screen.dart|US-015: send brand requests to the team in Firestore
+B|Rujab|lib/screens/help_screen.dart|US-023: send feedback to the team in Firestore
+B|Unish|lib/repo/measurement_repo.dart|Backend: add the measurement repo for current measurements in Firestore
+B|Unish|lib/repo/scan_repo.dart|Backend: add the scan repo for scan history in Firestore
+B|Unish|lib/repo/notification_repo.dart|Backend: add the notification repo for notifications in Firestore
+B|Unish|lib/services/measurement_store.dart|US-017: save current measurements in Firestore
+B|Unish|lib/services/scan_history_store.dart|US-036: save scan history in Firestore
+B|Unish|lib/services/notification_store.dart|US-021: save notifications in Firestore
+B|Unish|lib/widgets/verify_email_banner.dart|US-007: check verification with Firebase after tapping the email link

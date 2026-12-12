@@ -2,11 +2,11 @@
 
 Each person pushes their own files, one commit per file, on their own branch. Then a pull request goes into main.
 
-Order: Sprint 1 Sabin, Rujab, Unish. Then Sprint 2 Sabin, Rujab, Unish.
+Order: Sprint 1 Sabin, Rujab, Unish. Then Sprint 2 Sabin, Rujab, Unish. Sprint 3 and Sprint 4: Sabin, Unish, Rujab. The Firebase backend (sprint B) goes in before Sprint 4; its files are in `backend/`.
 Each person waits until the one before them is merged. The script checks this and stops if it's too early.
 
 - `plan.txt` lists every file, who commits it and the commit message.
-- `sprint-1/` holds the Sprint 1 versions. Sprint 2 uses the files in the project itself.
+- `sprint-1/`, `sprint-3/` and `sprint-4/` hold that sprint's versions. Sprint 2 uses the files in the project itself.
 
 Windows:
 

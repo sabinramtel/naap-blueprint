@@ -15,8 +15,10 @@ import '../../widgets/logout_sheet.dart';
 import '../../widgets/profile_avatar.dart';
 import '../../widgets/verify_email_banner.dart';
 import '../change_password_screen.dart';
+import '../family_screen.dart';
 import '../height_screen.dart';
 import '../help_screen.dart';
+import '../measurements_screen.dart';
 import '../profile_setup_screen.dart';
 import '../setup/brand_screen.dart';
 import '../setup/fit_screen.dart';
@@ -137,6 +139,12 @@ class _ProfileTabState extends State<ProfileTab> {
             ),
             _tile(Icons.height, AppStrings.height, heightText, () => _open(const HeightScreen(editing: true))),
             _tile(Icons.lock_outline, AppStrings.changePassword, null, () => _open(const ChangePasswordScreen())),
+          ]),
+          // US-038 and US-043: measurements and family profiles.
+          _heading(AppStrings.sizesHeading),
+          _card([
+            _tile(Icons.accessibility_new, AppStrings.myMeasurements, null, () => _open(const MeasurementsScreen())),
+            _tile(Icons.group_outlined, AppStrings.familyProfiles, null, () => _open(const FamilyScreen())),
           ]),
           _heading(AppStrings.preferences),
           _card([
