@@ -2,6 +2,8 @@
 # Sprint 1 files come from sprints/sprint-1. Sprint 2 files come from the project itself.
 # Order: Sprint 1 Sabin, Rujab, Unish, then Sprint 2 Sabin, Rujab, Unish.
 # Sprint "B" is the Firebase backend for Sprints 1 to 3. It goes in before Sprint 4; files come from sprints/backend.
+# From Sprint 4 on, Sabin does all backend work (lib/repo, lib/services, pubspec.yaml, app_strings.dart);
+# Rujab and Unish do the frontend (screens, widgets, models, utils and tests).
 1|Sabin|pubspec.yaml|Add packages and the assets folder for Sprint 1
 1|Sabin|pubspec.lock|Lock package versions
 1|Sabin|assets/images/google.png|US-002: add Google logo
@@ -145,22 +147,22 @@
 3|Unish|lib/widgets/scan/camera_checks_panel.dart|US-032: show camera checks with green ticks
 4|Sabin|pubspec.yaml|Add share_plus for sending measurements to a tailor
 4|Sabin|lib/constants/app_strings.dart|US-038 to US-045: add English and Nepali text for measurements
-4|Sabin|lib/models/body_measure.dart|US-038: list the seven measurements with their realistic ranges
-4|Sabin|lib/screens/measurements_screen.dart|US-038: show all measurements with scan date, estimate note and empty state
-4|Sabin|lib/utils/tailor_message.dart|US-042: build the text message for a tailor
-4|Sabin|test/tailor_message_test.dart|US-042: test the tailor message
-4|Sabin|lib/widgets/measure/tailor_share_sheet.dart|US-042: choose measurements and share them as text
+4|Unish|lib/models/body_measure.dart|US-038: list the seven measurements with their realistic ranges
+4|Unish|lib/screens/measurements_screen.dart|US-038: show all measurements with scan date, estimate note and empty state
+4|Unish|lib/utils/tailor_message.dart|US-042: build the text message for a tailor
+4|Unish|test/tailor_message_test.dart|US-042: test the tailor message
+4|Unish|lib/widgets/measure/tailor_share_sheet.dart|US-042: choose measurements and share them as text
 4|Sabin|lib/services/scan_flow.dart|US-043: use a family member's height when scanning them
 4|Unish|lib/utils/length_units.dart|US-039: convert between cm and inches with an exact round trip
 4|Unish|test/length_units_test.dart|US-039: test cm and inch conversion
-4|Unish|lib/services/unit_store.dart|US-039: remember the chosen unit
+4|Sabin|lib/services/unit_store.dart|US-039: remember the chosen unit
 4|Unish|lib/widgets/measure/unit_toggle.dart|US-039: add cm and in switch
 4|Unish|lib/models/family_member.dart|US-043: add family member model
 4|Unish|test/family_member_test.dart|US-043: test the family member model
-4|Unish|lib/repo/family_repo.dart|US-043: save family members in Firestore
-4|Unish|lib/services/family_store.dart|US-043: save family profiles and who you are shopping for
-4|Unish|lib/services/measurement_store.dart|US-043: keep measurements for each family member
-4|Unish|lib/services/scan_history_store.dart|US-043: keep scan history for each family member
+4|Sabin|lib/repo/family_repo.dart|US-043: save family members in Firestore
+4|Sabin|lib/services/family_store.dart|US-043: save family profiles and who you are shopping for
+4|Sabin|lib/services/measurement_store.dart|US-043: keep measurements for each family member
+4|Sabin|lib/services/scan_history_store.dart|US-043: keep scan history for each family member
 4|Unish|lib/screens/family_screen.dart|US-043: add family profiles screen
 4|Unish|lib/widgets/shopping_for_chip.dart|US-043: choose who you are shopping for
 4|Unish|lib/screens/home_screen.dart|US-043: show who you are shopping for on Home
@@ -187,17 +189,17 @@ B|Sabin|lib/main.dart|Backend: start Firebase when the app opens
 B|Sabin|lib/models/naap_user.dart|Backend: keep the Firebase account id on the user
 B|Sabin|lib/constants/app_strings.dart|Backend: add English and Nepali text for Firebase sign-in messages
 B|Sabin|lib/screens/forgot_password_screen.dart|US-004: send the real reset email from Firebase
-B|Rujab|lib/repo/auth_repo.dart|Backend: add the auth repo for Firebase Authentication and Google sign-in
-B|Rujab|lib/repo/profile_repo.dart|Backend: add the profile repo for the account record and profile in Firestore
-B|Rujab|lib/repo/team_repo.dart|Backend: add the team repo for feedback and brand requests
-B|Rujab|lib/services/auth_service.dart|US-001 to US-008: sign up, log in, Google, reset and verify with Firebase Auth
-B|Rujab|lib/services/profile_store.dart|US-011 to US-016: save the profile in Firestore
-B|Rujab|lib/screens/setup/brand_screen.dart|US-015: send brand requests to the team in Firestore
-B|Rujab|lib/screens/help_screen.dart|US-023: send feedback to the team in Firestore
-B|Unish|lib/repo/measurement_repo.dart|Backend: add the measurement repo for current measurements in Firestore
-B|Unish|lib/repo/scan_repo.dart|Backend: add the scan repo for scan history in Firestore
-B|Unish|lib/repo/notification_repo.dart|Backend: add the notification repo for notifications in Firestore
-B|Unish|lib/services/measurement_store.dart|US-017: save current measurements in Firestore
-B|Unish|lib/services/scan_history_store.dart|US-036: save scan history in Firestore
-B|Unish|lib/services/notification_store.dart|US-021: save notifications in Firestore
-B|Unish|lib/widgets/verify_email_banner.dart|US-007: check verification with Firebase after tapping the email link
+B|Sabin|lib/repo/auth_repo.dart|Backend: add the auth repo for Firebase Authentication and Google sign-in
+B|Sabin|lib/repo/profile_repo.dart|Backend: add the profile repo for the account record and profile in Firestore
+B|Sabin|lib/repo/team_repo.dart|Backend: add the team repo for feedback and brand requests
+B|Sabin|lib/services/auth_service.dart|US-001 to US-008: sign up, log in, Google, reset and verify with Firebase Auth
+B|Sabin|lib/services/profile_store.dart|US-011 to US-016: save the profile in Firestore
+B|Sabin|lib/screens/setup/brand_screen.dart|US-015: send brand requests to the team in Firestore
+B|Sabin|lib/screens/help_screen.dart|US-023: send feedback to the team in Firestore
+B|Sabin|lib/repo/measurement_repo.dart|Backend: add the measurement repo for current measurements in Firestore
+B|Sabin|lib/repo/scan_repo.dart|Backend: add the scan repo for scan history in Firestore
+B|Sabin|lib/repo/notification_repo.dart|Backend: add the notification repo for notifications in Firestore
+B|Sabin|lib/services/measurement_store.dart|US-017: save current measurements in Firestore
+B|Sabin|lib/services/scan_history_store.dart|US-036: save scan history in Firestore
+B|Sabin|lib/services/notification_store.dart|US-021: save notifications in Firestore
+B|Sabin|lib/widgets/verify_email_banner.dart|US-007: check verification with Firebase after tapping the email link

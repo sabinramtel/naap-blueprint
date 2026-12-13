@@ -35,27 +35,39 @@ The app keeps working offline and syncs when the phone is back online.
 
 ## Who commits what
 
-One commit per file, on your own branch, in this order. The commit messages
-are in `sprints/plan.txt` (rows starting with `B|`).
+Sabin does all backend work, so Sabin commits all of these, one commit per
+file, on the sabin branch. The commit messages are in `sprints/plan.txt`
+(rows starting with `B|`). Rujab and Unish only need to pull main and run
+`flutter pub get` once it is merged.
 
-| Sabin (13) | Rujab (7) | Unish (7) |
-|---|---|---|
-| `pubspec.yaml` | `lib/repo/auth_repo.dart` | `lib/repo/measurement_repo.dart` |
-| `android/settings.gradle.kts` | `lib/repo/profile_repo.dart` | `lib/repo/scan_repo.dart` |
-| `android/app/build.gradle.kts` | `lib/repo/team_repo.dart` | `lib/repo/notification_repo.dart` |
-| `android/app/google-services.json` | `lib/services/auth_service.dart` | `lib/services/measurement_store.dart` |
-| `firestore.rules` | `lib/services/profile_store.dart` | `lib/services/scan_history_store.dart` |
-| `lib/repo/firebase_repo.dart` | `lib/screens/setup/brand_screen.dart` | `lib/services/notification_store.dart` |
-| `firebase.json` | `lib/screens/help_screen.dart` | `lib/widgets/verify_email_banner.dart` |
-| `lib/firebase_options.dart` | | |
-| `lib/main.dart` | | |
-| `lib/models/naap_user.dart` | | |
-| `lib/constants/app_strings.dart` | | |
-| `lib/screens/forgot_password_screen.dart` | | |
-
-The files need each other to build, so all three pull requests get merged
-together. After that, everyone runs `git pull origin main` and
-`flutter pub get`.
+| File | Folder |
+|---|---|
+| pubspec.yaml | project root |
+| settings.gradle.kts | android/ |
+| build.gradle.kts | android/app/ |
+| google-services.json | android/app/ |
+| firestore.rules | project root |
+| firebase_repo.dart | lib/repo/ |
+| firebase.json | project root |
+| firebase_options.dart | lib/ |
+| main.dart | lib/ |
+| naap_user.dart | lib/models/ |
+| app_strings.dart | lib/constants/ |
+| forgot_password_screen.dart | lib/screens/ |
+| auth_repo.dart | lib/repo/ |
+| profile_repo.dart | lib/repo/ |
+| team_repo.dart | lib/repo/ |
+| auth_service.dart | lib/services/ |
+| profile_store.dart | lib/services/ |
+| brand_screen.dart | lib/screens/setup/ |
+| help_screen.dart | lib/screens/ |
+| measurement_repo.dart | lib/repo/ |
+| scan_repo.dart | lib/repo/ |
+| notification_repo.dart | lib/repo/ |
+| measurement_store.dart | lib/services/ |
+| scan_history_store.dart | lib/services/ |
+| notification_store.dart | lib/services/ |
+| verify_email_banner.dart | lib/widgets/ |
 
 ## Running it
 
@@ -77,4 +89,4 @@ together. After that, everyone runs `git pull origin main` and
 Accounts made before Firebase were saved only on the phone, so sign up again.
 
 Sprint 4 goes in after this. Its files in `sprints/sprint-4` already use the
-repo folder (`lib/repo/family_repo.dart` is Unish's).
+repo folder.
