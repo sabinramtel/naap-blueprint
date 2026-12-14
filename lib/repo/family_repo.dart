@@ -14,7 +14,7 @@ class FamilyRepo {
 
   /// Every family member as saved JSON, with 'id' filled in.
   Future<List<Map<String, dynamic>>> list() async {
-    final docs = await FirebaseRepo.query(_people?.where('member', isEqualTo: true));
+    final docs = await FirebaseRepo.query(_people?.where('member', isEqualTo: true), key: '${_people?.path}/members');
     return [for (final d in docs) {...d.data(), 'id': d.id}];
   }
 
@@ -35,7 +35,7 @@ class FamilyRepo {
   Future<void> delete(String id) async {
     final doc = _people?.doc(id);
     if (doc == null) return;
-    final scans = await FirebaseRepo.query(doc.collection('scans'));
+    final scans = await FirebaseRepo.query(doc.collection('scans'), key: '${doc.path}/scans', fresh: true);
     final batch = FirebaseRepo.db.batch();
     for (final s in scans) {
       batch.delete(s.reference);

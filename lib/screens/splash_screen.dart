@@ -5,14 +5,19 @@ import '../constants/app_colors.dart';
 import '../constants/app_strings.dart';
 import '../services/auth_service.dart';
 import '../services/profile_store.dart';
+import '../utils/share_post.dart';
 import '../widgets/naap_logo.dart';
 import 'login_screen.dart';
 import 'onboarding_screen.dart';
+import 'post_screen.dart';
 
 /// US-010: animated logo while the app starts (under 3 seconds), then
 /// US-005: goes straight to the account if a session is still valid.
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+  const SplashScreen({super.key, required this.firebaseReady});
+
+  /// Started in main(); the logo shows while it finishes.
+  final Future<void> firebaseReady;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -20,7 +25,7 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
   late final AnimationController controller =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1800));
+  AnimationController(vsync: this, duration: const Duration(milliseconds: 1200));
   bool started = false;
 
   @override
@@ -40,8 +45,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
   /// Loads the session while the logo plays, so the wait is never longer than the animation.
   Future<void> _openNextScreen(bool reduceMotion) async {
-    final minimumShow = Future.delayed(Duration(milliseconds: reduceMotion ? 500 : 2300));
+    final minimumShow = Future.delayed(Duration(milliseconds: reduceMotion ? 300 : 1400));
     Widget next;
+    await widget.firebaseReady;
     final user = await AuthService.instance.restoreSession();
     if (user != null) {
       next = await AppFlow.screenAfterLogin(user);
@@ -52,11 +58,18 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     }
     await minimumShow;
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(PageRouteBuilder(
+    final navigator = Navigator.of(context);
+    navigator.pushReplacement(PageRouteBuilder(
       transitionDuration: const Duration(milliseconds: 400),
       pageBuilder: (_, __, ___) => next,
       transitionsBuilder: (_, animation, __, child) => FadeTransition(opacity: animation, child: child),
     ));
+    // US-057: opened from a shared post link, so show that post once signed in.
+    final postId = SharePost.pendingPostId;
+    if (user != null && postId != null) {
+      SharePost.pendingPostId = null;
+      navigator.push(MaterialPageRoute(builder: (_) => PostScreen(postId: postId)));
+    }
   }
 
   @override
@@ -68,7 +81,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: AnimatedBuilder(
           animation: controller,

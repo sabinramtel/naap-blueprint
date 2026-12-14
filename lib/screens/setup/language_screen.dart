@@ -35,11 +35,11 @@ class _LanguageScreenState extends State<LanguageScreen> {
   }
 
   Widget _option(AppLanguage language, String label, String sample) => ChoiceCard(
-        selected: LanguageController.instance.value == language,
-        title: label,
-        subtitle: sample,
-        onTap: () => _pick(language),
-      );
+    selected: LanguageController.instance.value == language,
+    title: label,
+    subtitle: sample,
+    onTap: () => _pick(language),
+  );
 
   @override
   Widget build(BuildContext context) {

@@ -34,7 +34,7 @@ class _NotificationBellState extends State<NotificationBell> {
           isLabelVisible: count > 0,
           smallSize: 10,
           backgroundColor: AppColors.error,
-          child: const Icon(Icons.notifications_none, color: AppColors.navy),
+          child: Icon(Icons.notifications_none, color: AppColors.navy),
         ),
       ),
     );

@@ -15,6 +15,7 @@ import '../widgets/promo_banner.dart';
 import '../widgets/shopping_for_chip.dart';
 import '../widgets/size_card_carousel.dart';
 import '../widgets/skeleton_box.dart';
+import '../widgets/social/feed_section.dart';
 import '../widgets/start_scan_card.dart';
 import 'body_scan_intro_screen.dart';
 import 'measurements_screen.dart';
@@ -26,6 +27,7 @@ import 'product_screen.dart';
 /// US-020: "Picked for you" row.
 /// US-022: content from the phone first, offline banner, pull to refresh.
 /// The bell (US-021) and the shortcuts (US-019) are Unish's widgets placed here.
+/// US-052: the shops' feed sits under everything else and loads as you scroll.
 class HomeScreen extends StatefulWidget {
   final ScrollController scrollController;
   final VoidCallback onOpenTryOn;
@@ -39,6 +41,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   HomeData? data;
   bool offline = false;
+  final feedKey = GlobalKey<FeedSectionState>();
 
   String get email => AuthService.instance.currentUser?.email ?? '';
 
@@ -91,7 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(d == null || d.hasStyles ? AppStrings.pickedForYou : AppStrings.popularNow,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.navy)),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.navy)),
         const SizedBox(height: 10),
         SizedBox(
           height: rowHeight,
@@ -133,20 +136,32 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: const [ShoppingForChip(), SizedBox(width: 4), NotificationBell(), SizedBox(width: 8)],
       ),
       body: RefreshIndicator(
-        onRefresh: _load,
-        child: ListView(
+        onRefresh: () => Future.wait([_load(), feedKey.currentState?.refresh() ?? Future.value()]),
+        // A CustomScrollView, so the feed below can build its cards lazily.
+        child: CustomScrollView(
           controller: widget.scrollController,
           physics: const AlwaysScrollableScrollPhysics(), // pull to refresh works even when short
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-          children: [
-            if (offline) ...[const OfflineBanner(), const SizedBox(height: 12)],
-            _sizeSection(),
-            const SizedBox(height: 18),
-            HomeShortcuts(onOpenTryOn: widget.onOpenTryOn),
-            const SizedBox(height: 22),
-            const PromoBanner(),
-            const SizedBox(height: 22),
-            _picksSection(),
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+              sliver: SliverList.list(
+                children: [
+                  if (offline) ...[const OfflineBanner(), const SizedBox(height: 12)],
+                  _sizeSection(),
+                  const SizedBox(height: 18),
+                  HomeShortcuts(onOpenTryOn: widget.onOpenTryOn),
+                  const SizedBox(height: 22),
+                  const PromoBanner(),
+                  const SizedBox(height: 22),
+                  _picksSection(),
+                  const SizedBox(height: 26),
+                ],
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+              sliver: FeedSection(key: feedKey, scrollController: widget.scrollController),
+            ),
           ],
         ),
       ),

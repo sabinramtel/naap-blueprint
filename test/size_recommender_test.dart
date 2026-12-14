@@ -3,14 +3,14 @@ import 'package:naap/models/measurements.dart';
 import 'package:naap/utils/size_recommender.dart';
 
 Measurements body({double chest = 96, double waist = 80, double hip = 98}) => Measurements(
-      chest: chest,
-      waist: waist,
-      hip: hip,
-      shoulder: 44,
-      inseam: 78,
-      sleeve: 60,
-      takenAt: DateTime(2026, 11, 27),
-    );
+  chest: chest,
+  waist: waist,
+  hip: hip,
+  shoulder: 44,
+  inseam: 78,
+  sleeve: 60,
+  takenAt: DateTime(2026, 11, 27),
+);
 
 void main() {
   group('SizeChart binary search', () {

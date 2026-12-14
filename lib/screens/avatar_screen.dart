@@ -17,10 +17,10 @@ class AvatarScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.face_retouching_natural, size: 96, color: AppColors.blue),
+              Icon(Icons.face_retouching_natural, size: 96, color: AppColors.blue),
               const SizedBox(height: 16),
               Text(AppStrings.avatarComing,
-                  textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, color: AppColors.textSecondary)),
+                  textAlign: TextAlign.center, style: TextStyle(fontSize: 16, color: AppColors.textSecondary)),
             ],
           ),
         ),

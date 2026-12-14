@@ -105,7 +105,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 if (error != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 10, left: 4),
-                    child: Text(error!, style: const TextStyle(color: AppColors.error)),
+                    child: Text(error!, style: TextStyle(color: AppColors.error)),
                   ),
                 Align(
                   alignment: Alignment.centerRight,

@@ -1,4 +1,8 @@
-import '../services/language_controller.dart';
+class LanguageController {
+  static final LanguageController instance = LanguageController._();
+  LanguageController._();
+  bool get isNepali => false;
+}
 
 /// US-023: common questions in English and Nepali.
 class HelpQuestion {

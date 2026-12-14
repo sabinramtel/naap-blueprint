@@ -128,6 +128,12 @@ class AppStrings {
   static String get dateOfBirth => _t("Date of birth", "जन्म मिति");
   static String get pickDateOfBirth => _t("Pick your date of birth.", "जन्म मिति छान्नुहोस्।");
   static String get tapToChoose => _t("Tap to choose", "छान्न थिच्नुहोस्");
+  static const String dateHint = "DD/MM/YYYY";
+  static String get invalidDate =>
+      _t("That date doesn't exist. Type it as DD/MM/YYYY.", "यो मिति मिलेन। दिन/महिना/वर्ष (DD/MM/YYYY) मा लेख्नुहोस्।");
+  static String get futureDate =>
+      _t("Your date of birth can't be in the future.", "जन्म मिति भविष्यको हुन सक्दैन।");
+  static String get openCalendar => _t("Open calendar", "क्यालेन्डर खोल्नुहोस्");
   static String get addPhoto => _t("Add photo (optional)", "फोटो थप्नुहोस् (चाहेमा)");
   static String get photoError =>
       _t("Could not open your photos. You can add one later.", "फोटो खोल्न सकिएन। पछि थप्न सक्नुहुन्छ।");
@@ -517,4 +523,157 @@ class AppStrings {
   static String get shoeSizeNote => _t("Sizes differ a little between brands, so check the brand's own chart as well.",
       "ब्रान्डअनुसार साइज अलिकति फरक हुन्छ, त्यसैले ब्रान्डको आफ्नै चार्ट पनि हेर्नुहोस्।");
   static String get measureAgain => _t("Measure again", "फेरि नाप्नुहोस्");
+
+  // Shops and posts (Sprint 5: US-046, US-047)
+  static String get sellOnNaap => _t("Sell on NAAP", "नापमा बेच्नुहोस्");
+  static String get sellOnNaapHelp => _t("Open a shop and post your clothes", "पसल खोलेर आफ्ना लुगा पोस्ट गर्नुहोस्");
+  static String get businessAccount => _t("Business account", "व्यापार खाता");
+  static String get businessHelp => _t(
+      "Tell us about your shop. The NAAP team checks your PAN number before your shop goes live.",
+      "आफ्नो पसलको बारेमा बताउनुहोस्। पसल खुल्नुअघि नाप टिमले तपाईंको PAN नम्बर जाँच्छ।");
+  static String get storeName => _t("Store name", "पसलको नाम");
+  static String get panNumber => _t("PAN number", "PAN नम्बर");
+  static String get shopPhone => _t("Phone number", "फोन नम्बर");
+  static String get shopAddress => _t("Shop address", "पसलको ठेगाना");
+  static String get enterStoreName => _t("Enter your store name.", "पसलको नाम लेख्नुहोस्।");
+  static String get panNineDigits => _t("PAN number must be 9 digits.", "PAN नम्बर ९ अङ्कको हुनुपर्छ।");
+  static String get phoneTenDigits =>
+      _t("Enter a 10 digit mobile number starting with 97 or 98.", "९७ वा ९८ बाट सुरु हुने १० अङ्कको मोबाइल नम्बर लेख्नुहोस्।");
+  static String get enterAddress => _t("Enter your shop address.", "पसलको ठेगाना लेख्नुहोस्।");
+  static String get submit => _t("Submit", "पठाउनुहोस्");
+  static String get requestSent => _t("Request sent. We'll check it soon.", "अनुरोध पठाइयो। हामी छिट्टै जाँच्छौं।");
+  static String get waitingForApproval => _t("Waiting for approval", "स्वीकृतिको पर्खाइमा");
+  static String get waitingHelp => _t(
+      "The NAAP team is checking your shop. You can post clothes as soon as it is approved.",
+      "नाप टिमले तपाईंको पसल जाँच्दैछ। स्वीकृत भएपछि लुगा पोस्ट गर्न सक्नुहुन्छ।");
+  static String get checkAgain => _t("Check again", "फेरि जाँच्नुहोस्");
+  static String get stillPending => _t("Still waiting. Please check again later.", "अझै पर्खाइमा। पछि फेरि जाँच्नुहोस्।");
+  static String get shopRejected => _t("Your shop wasn't approved", "तपाईंको पसल स्वीकृत भएन");
+  static String get shopRejectedHelp => _t(
+      "Please check your PAN number and write to us from Help and feedback.",
+      "आफ्नो PAN नम्बर जाँच्नुहोस् र मद्दत र प्रतिक्रियाबाट हामीलाई लेख्नुहोस्।");
+  static String get myShop => _t("My shop", "मेरो पसल");
+  static String get newPost => _t("New post", "नयाँ पोस्ट");
+  static String get editPost => _t("Edit post", "पोस्ट बदल्नुहोस्");
+  static String get itemName => _t("Item name", "सामानको नाम");
+  static String get category => _t("Category", "किसिम");
+  static String get categoryTop => _t("Top", "माथिको लुगा");
+  static String get categoryJeans => _t("Jeans and trousers", "जिन्स र पाइन्ट");
+  static String get categoryDress => _t("Dress", "पोसाक");
+  static String get priceNpr => _t("Price (Rs)", "मूल्य (रु)");
+  static String get sizesAvailable => _t("Sizes you have", "तपाईंसँग भएका साइज");
+  static String get caption => _t("Caption", "विवरण");
+  static String get photos => _t("Photos", "फोटोहरू");
+  static String photosLimit(int max) => _t("Up to $max photos", "बढीमा $max वटा फोटो");
+  static String get addPhotos => _t("Add photos", "फोटो थप्नुहोस्");
+  static String get photoTooBig => _t("That photo is too big. Try another one.", "त्यो फोटो धेरै ठूलो छ। अर्को छान्नुहोस्।");
+  static String get enterItemName => _t("Enter the item name.", "सामानको नाम लेख्नुहोस्।");
+  static String get enterPrice => _t("Enter a price in rupees.", "रुपैयाँमा मूल्य लेख्नुहोस्।");
+  static String get pickASize => _t("Pick at least one size.", "कम्तीमा एउटा साइज छान्नुहोस्।");
+  static String get addAPhoto => _t("Add at least one photo.", "कम्तीमा एउटा फोटो थप्नुहोस्।");
+  static String get saveDraft => _t("Save draft", "ड्राफ्ट सेभ गर्नुहोस्");
+  static String get publish => _t("Publish", "प्रकाशित गर्नुहोस्");
+  static String get draftSaved => _t("Draft saved. Shoppers can't see it yet.", "ड्राफ्ट सेभ भयो। ग्राहकले अझै देख्दैनन्।");
+  static String get postPublished => _t("Published. Shoppers will see it in their feed.", "प्रकाशित भयो। ग्राहकले फिडमा देख्नेछन्।");
+
+  // Sprint 5: shop profile, follow, feed, likes and comments, saved, product
+  // page, share, report, badge, stock, garment scan and appearance
+  static String get editShop => _t("Edit shop details", "पसलको विवरण बदल्नुहोस्");
+  static String get shopBio => _t("About the shop", "पसलको बारेमा");
+  static String followerCount(int n) => _t(n == 1 ? "1 follower" : "$n followers", "$n फलोअर");
+  static String get myShopPage => _t("My shop page", "मेरो पसलको पेज");
+  static String get drafts => _t("Drafts", "ड्राफ्टहरू");
+  static String get untitled => _t("Untitled", "नाम नराखिएको");
+  static String get more => _t("More", "थप");
+  static String get noPostsYet => _t("No posts yet.", "अहिलेसम्म कुनै पोस्ट छैन।");
+  static String get follow => _t("Follow", "फलो गर्नुहोस्");
+  static String get following => _t("Following", "फलो गरिएका");
+  static String get unfollow => _t("Unfollow", "अनफलो गर्नुहोस्");
+  static String unfollowShop(String shop) => _t("Unfollow $shop?", "$shop लाई अनफलो गर्ने?");
+  static String get notFollowingYet => _t(
+      "You don't follow any shops yet. Tap Follow on a shop you like.",
+      "तपाईंले अहिलेसम्म कुनै पसल फलो गर्नुभएको छैन। मन परेको पसलमा फलो थिच्नुहोस्।");
+  static String get fromShops => _t("From the shops", "पसलहरूबाट");
+  static String likeCount(int n) => _t(n == 1 ? "1 like" : "$n likes", "$n लाइक");
+  static String get comments => _t("Comments", "प्रतिक्रियाहरू");
+  static String get noCommentsYet => _t("No comments yet. Be the first.", "अहिलेसम्म कुनै प्रतिक्रिया छैन। पहिलो बन्नुहोस्।");
+  static String get writeComment => _t("Write a comment", "प्रतिक्रिया लेख्नुहोस्");
+  static String get deleteComment => _t("Delete your comment?", "आफ्नो प्रतिक्रिया मेटाउने?");
+  static String get addedToSaved => _t("Added to Saved", "सेभमा थपियो");
+  static String get removedFromSaved => _t("Removed from Saved", "सेभबाट हटाइयो");
+  static String get removeFromSaved => _t("Remove from Saved", "सेभबाट हटाउनुहोस्");
+  static String get nothingSaved => _t("Nothing saved yet", "अहिलेसम्म केही सेभ गरिएको छैन");
+  static String get nothingSavedHelp => _t(
+      "Tap the heart on any item to keep it here.", "कुनै पनि सामानको मुटु थिचेर यहाँ राख्नुहोस्।");
+  static String get exploreClothes => _t("Explore clothes", "लुगा हेर्नुहोस्");
+  static String get soldOut => _t("Sold out", "सकियो");
+  static String get sizeChart => _t("Size chart", "साइज चार्ट");
+  static String get fabric => _t("Fabric", "कपडा");
+  static String get care => _t("Care", "हेरचाह");
+  static String get tryOn => _t("Try on", "लगाएर हेर्नुहोस्");
+  static String get addToBag => _t("Add to bag", "झोलामा थप्नुहोस्");
+  static String get comingInLaterSprint => _t("This arrives in a later sprint.", "यो पछिको स्प्रिन्टमा आउँछ।");
+  static String get postGone => _t("This post is no longer available.", "यो पोस्ट अब उपलब्ध छैन।");
+  static String shareMessage(String shop, String item, int npr, String link) =>
+      _t("$item from $shop, Rs $npr, on NAAP: $link", "नापमा $shop को $item, रु $npr: $link");
+  static String get reportPost => _t("Report post", "पोस्ट रिपोर्ट गर्नुहोस्");
+  static String get reportShop => _t("Report shop", "पसल रिपोर्ट गर्नुहोस्");
+  static String get reasonFakeShop => _t("Fake shop", "नक्कली पसल");
+  static String get reasonWrongItem => _t("Wrong item", "गलत सामान");
+  static String get reasonOffensive => _t("Offensive", "आपत्तिजनक");
+  static String get reasonOther => _t("Other", "अन्य");
+  static String get reportThanks => _t("Thanks. The NAAP team will check it.", "धन्यवाद। नाप टिमले जाँच गर्नेछ।");
+  static String get verifiedShop => _t("Verified shop", "प्रमाणित पसल");
+  static String get verifiedExplain => _t(
+      "The NAAP team has checked this shop's PAN or VAT registration and its contact details.",
+      "नाप टिमले यो पसलको PAN वा VAT दर्ता र सम्पर्क विवरण जाँच गरेको छ।");
+  static String get getVerified => _t("Get the verified badge", "प्रमाणित ब्याज लिनुहोस्");
+  static String get badgeHelp => _t(
+      "Send a clear photo of your PAN or VAT registration. The NAAP team checks it and adds the badge to your shop.",
+      "आफ्नो PAN वा VAT दर्ताको स्पष्ट फोटो पठाउनुहोस्। नाप टिमले जाँचेर तपाईंको पसलमा ब्याज थप्छ।");
+  static String get addRegistrationPhoto => _t("Add registration photo", "दर्ताको फोटो थप्नुहोस्");
+  static String get photoAdded => _t("Photo added. Tap to change it", "फोटो थपियो। बदल्न थिच्नुहोस्");
+  static String get sendRequest => _t("Send request", "अनुरोध पठाउनुहोस्");
+  static String get badgeRequested => _t("Request sent. We'll check it soon.", "अनुरोध पठाइयो। हामी छिट्टै जाँच्छौं।");
+  static String get stock => _t("Stock", "स्टक");
+  static String get stockHelp =>
+      _t("How many pieces are left in each size? 0 shows the size as sold out.", "हरेक साइजमा कति वटा बाँकी छन्? ० राख्दा त्यो साइज सकियो देखिन्छ।");
+  static String get piecesLeft => _t("Pieces left", "बाँकी संख्या");
+  static String get stockSaved => _t("Stock saved", "स्टक सेभ भयो");
+  static String get lowStockTitle => _t("Running low", "थोरै बाँकी");
+  static String lowStockLine(String item, String size, int left) =>
+      _t("$item, size $size: $left left", "$item, साइज $size: $left वटा बाँकी");
+  static String get scanGarment => _t("Scan garment", "लुगा स्क्यान गर्नुहोस्");
+  static String get garmentHowTitle => _t("Measure the garment on the floor", "भुइँमा राखेर लुगा नाप्नुहोस्");
+  static String get garmentStep1 => _t("Lay the garment flat on the floor, buttoned up, with no folds.",
+      "लुगा बटन लगाएर, नखुम्च्याई भुइँमा फिँजाउनुहोस्।");
+  static String get garmentStep2 => _t("Put a sheet of A4 paper on the floor right beside it.", "त्यसको छेउमा A4 कागज राख्नुहोस्।");
+  static String get garmentStep3 => _t("Take the photo from straight above, with the whole garment and all four corners of the paper in view.",
+      "पूरै लुगा र कागजका चारै कुना देखिने गरी ठीक माथिबाट फोटो खिच्नुहोस्।");
+  static String garmentPartName(String part) {
+    switch (part) {
+      case 'chest':
+        return _t("Chest width", "छातीको चौडाइ");
+      case 'length':
+        return _t("Length", "लम्बाइ");
+      case 'sleeve':
+        return _t("Sleeve", "बाहुला");
+    }
+    return part;
+  }
+  static String tapGarmentEnd(String part, int end) =>
+      _t("$part: tap end $end of 2", "$part: छेउ $end/2 थिच्नुहोस्");
+  static String get noSleeves => _t("No sleeves", "बाहुला छैन");
+  static String get garmentTapAgain =>
+      _t("That measurement doesn't look right. Tap both ends again.", "यो नाप मिलेन। दुवै छेउ फेरि थिच्नुहोस्।");
+  static String get garmentMeasurements => _t("Garment measurements", "लुगाको नाप");
+  static String get garmentCorrectHelp =>
+      _t("Check each one and correct it if the scan is a little off.", "हरेक नाप जाँच्नुहोस् र अलिकति फरक भए सच्याउनुहोस्।");
+  static String get garmentValueOff =>
+      _t("One of the measurements is outside a sensible range.", "एउटा नाप मिल्ने दायराभन्दा बाहिर छ।");
+  static String get appearance => _t("Appearance", "रूप");
+  static String get appearanceLight => _t("Light", "उज्यालो");
+  static String get appearanceDark => _t("Dark", "अँध्यारो");
+  static String get appearanceAuto => _t("Auto", "स्वचालित");
+  static String get appearanceAutoHelp => _t("Follows your phone's setting", "फोनको सेटिङ अनुसार");
 }

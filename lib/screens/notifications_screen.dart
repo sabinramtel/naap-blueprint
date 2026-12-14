@@ -67,7 +67,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       body: list == null
           ? const Center(child: CircularProgressIndicator())
           : list.isEmpty
-              ? Center(child: Text(AppStrings.noNotifications, style: const TextStyle(color: AppColors.textSecondary)))
+              ? Center(child: Text(AppStrings.noNotifications, style: TextStyle(color: AppColors.textSecondary)))
               : ListView.separated(
                   itemCount: list.length,
                   separatorBuilder: (_, __) => const Divider(height: 1),

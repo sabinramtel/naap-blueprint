@@ -19,7 +19,7 @@ class SocialButton extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.navy,
           backgroundColor: AppColors.card,
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: AppColors.border),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
         onPressed: onPressed,

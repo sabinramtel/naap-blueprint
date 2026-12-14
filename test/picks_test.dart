@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naap/data/catalog.dart';
-import 'package:naap/utils/picks.dart';
+import 'package:naap/utils/pick.dart';
 
 void main() {
   test('at least 6 items, matching styles first (US-020)', () {

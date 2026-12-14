@@ -8,8 +8,7 @@ import '../services/auth_service.dart';
 import '../services/home_repository.dart';
 import '../services/measurement_store.dart';
 import '../services/profile_store.dart';
-import '../utils/size_recommender.dart';
-import '../utils/fit_labels.dart';
+import '../utils/pick.dart';
 import '../widgets/product_image.dart';
 import 'body_scan_intro_screen.dart';
 
@@ -61,8 +60,8 @@ class _ProductScreenState extends State<ProductScreen> {
         children: [
           ProductImage(product: p, height: 320, radius: 22),
           const SizedBox(height: 16),
-          Text(brand, style: const TextStyle(color: AppColors.textSecondary)),
-          Text(p.name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.navy)),
+          Text(brand, style: TextStyle(color: AppColors.textSecondary)),
+          Text(p.name, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.navy)),
           const SizedBox(height: 4),
           Text(AppStrings.price(p.priceNpr), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
           const SizedBox(height: 18),
@@ -79,17 +78,17 @@ class _ProductScreenState extends State<ProductScreen> {
               decoration: BoxDecoration(color: AppColors.blueSoft, borderRadius: BorderRadius.circular(16)),
               child: Row(
                 children: [
-                  const Icon(Icons.verified_outlined, color: AppColors.blue),
+                  Icon(Icons.verified_outlined, color: AppColors.blue),
                   const SizedBox(width: 10),
-                  Text('${AppStrings.yourSize}: ', style: const TextStyle(color: AppColors.navy)),
-                  Text(size, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.navy)),
+                  Text('${AppStrings.yourSize}: ', style: TextStyle(color: AppColors.navy)),
+                  Text(size, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.navy)),
                   const Spacer(),
-                  Text(AppStrings.fitLabel(data!.fit.label), style: const TextStyle(color: AppColors.textSecondary)),
+                  Text(AppStrings.fitLabel(data!.fit.label), style: TextStyle(color: AppColors.textSecondary)),
                 ],
               ),
             ),
           const SizedBox(height: 18),
-          Text(AppStrings.sizes, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
+          Text(AppStrings.sizes, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,

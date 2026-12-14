@@ -14,7 +14,7 @@ class OfflineBanner extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: AppColors.navy,
+          color: AppColors.brandNavy,
           borderRadius: BorderRadius.circular(14),
         ),
         child: Row(

@@ -137,12 +137,12 @@ class _MeasurementsScreenState extends State<MeasurementsScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.accessibility_new, size: 64, color: AppColors.textSecondary),
+          Icon(Icons.accessibility_new, size: 64, color: AppColors.textSecondary),
           const SizedBox(height: 16),
           Text(AppStrings.noMeasurementsTitle, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           Text(AppStrings.noMeasurementsBody,
-              textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+              textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
           const SizedBox(height: 24),
           PrimaryButton(label: AppStrings.startBodyScan, onPressed: () => ScanFlow.start(context)),
           const SizedBox(height: 10),
@@ -166,7 +166,7 @@ class _MeasurementsScreenState extends State<MeasurementsScreen> {
             Expanded(
               child: Text(
                 now.isSample ? AppStrings.sampleNote : AppStrings.measuredOn(ProfileHelpers.formatDate(now.takenAt)),
-                style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.navy),
+                style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.navy),
               ),
             ),
             const SizedBox(width: 12),
@@ -175,7 +175,7 @@ class _MeasurementsScreenState extends State<MeasurementsScreen> {
         ),
         if (!now.isSample) ...[
           const SizedBox(height: 6),
-          Text(AppStrings.estimateNote, style: const TextStyle(color: AppColors.textSecondary)),
+          Text(AppStrings.estimateNote, style: TextStyle(color: AppColors.textSecondary)),
         ],
         const SizedBox(height: 14),
         Card(
@@ -183,7 +183,7 @@ class _MeasurementsScreenState extends State<MeasurementsScreen> {
           color: AppColors.card,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
-            side: const BorderSide(color: AppColors.border),
+            side: BorderSide(color: AppColors.border),
           ),
           child: Column(
             children: [
@@ -216,18 +216,18 @@ class _MeasurementsScreenState extends State<MeasurementsScreen> {
           children: [
             Flexible(child: Text(AppStrings.measureName(b.key))),
             const SizedBox(width: 6),
-            const Icon(Icons.info_outline, size: 16, color: AppColors.textSecondary),
+            Icon(Icons.info_outline, size: 16, color: AppColors.textSecondary),
           ],
         ),
       ),
       subtitle: edited
-          ? Text(AppStrings.edited, style: const TextStyle(color: AppColors.blue, fontWeight: FontWeight.w600))
+          ? Text(AppStrings.edited, style: TextStyle(color: AppColors.blue, fontWeight: FontWeight.w600))
           : null,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(LengthUnits.format(cm, unit),
-              style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy, fontSize: 15)),
+              style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy, fontSize: 15)),
           if (b.editable)
             IconButton(
               tooltip: AppStrings.editValue,
@@ -247,7 +247,7 @@ class _MeasurementsScreenState extends State<MeasurementsScreen> {
         color: AppColors.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: AppColors.border),
         ),
         child: ListTile(
           leading: Icon(icon, color: AppColors.blue),

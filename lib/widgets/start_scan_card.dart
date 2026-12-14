@@ -23,8 +23,8 @@ class StartScanCard extends StatelessWidget {
           Container(
             width: 56,
             height: 56,
-            decoration: const BoxDecoration(color: AppColors.blueSoft, shape: BoxShape.circle),
-            child: const Icon(Icons.accessibility_new, color: AppColors.blue, size: 30),
+            decoration: BoxDecoration(color: AppColors.blueSoft, shape: BoxShape.circle),
+            child: Icon(Icons.accessibility_new, color: AppColors.blue, size: 30),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -32,9 +32,9 @@ class StartScanCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(AppStrings.noScanTitle,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.navy)),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.navy)),
                 const SizedBox(height: 4),
-                Text(AppStrings.noScanBody, style: const TextStyle(color: AppColors.textSecondary)),
+                Text(AppStrings.noScanBody, style: TextStyle(color: AppColors.textSecondary)),
                 const SizedBox(height: 10),
                 FilledButton(onPressed: onStart, child: Text(AppStrings.startBodyScan)),
               ],

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/user_profile.dart';
+import '../repo/firebase_repo.dart';
 import '../repo/profile_repo.dart';
 import 'auth_service.dart';
 
@@ -15,6 +16,12 @@ import 'auth_service.dart';
 /// since it is about this device, not the account.
 ///
 /// Load and save each touch one document: O(1).
+///
+/// The profile is also kept in memory for the signed-in account. Every setup
+/// step reads it twice (once to update it, once to find the next step), so
+/// after the first read those reads cost no network at all. The copy is
+/// keyed by account id, so another account never sees it, and it is replaced
+/// on every save, so it is never out of date on this phone.
 class ProfileStore {
   ProfileStore._();
   static final ProfileStore instance = ProfileStore._();
@@ -27,10 +34,25 @@ class ProfileStore {
 
   String _photoKey(String email) => 'naap_photo_${email.toLowerCase()}';
 
+  // In-memory copy: one profile, O(1) space.
+  String? _cachedUid;
+  Map<String, dynamic>? _cached;
+
+  Future<Map<String, dynamic>?> _readProfile() async {
+    final uid = FirebaseRepo.uid;
+    if (uid != null && uid == _cachedUid && _cached != null) return Map<String, dynamic>.from(_cached!);
+    final json = await ProfileRepo.instance.readProfile();
+    if (uid != null && json != null) {
+      _cachedUid = uid;
+      _cached = Map<String, dynamic>.from(json);
+    }
+    return json;
+  }
+
   /// [email] picks the photo on this phone. The profile itself always comes
   /// from the signed-in account's folder.
   Future<UserProfile?> load(String email) async {
-    final json = await ProfileRepo.instance.readProfile();
+    final json = await _readProfile();
     if (json == null) return null;
     final prefs = await SharedPreferences.getInstance();
     json['photoPath'] = prefs.getString(_photoKey(email));
@@ -45,7 +67,10 @@ class ProfileStore {
     } else {
       await prefs.setString(_photoKey(email), photo);
     }
-    ProfileRepo.instance.saveProfile(profile.name, profile.toJson()..remove('photoPath'));
+    final json = profile.toJson()..remove('photoPath');
+    ProfileRepo.instance.saveProfile(profile.name, json);
+    _cachedUid = FirebaseRepo.uid;
+    _cached = Map<String, dynamic>.from(json);
     revision.value++;
   }
 

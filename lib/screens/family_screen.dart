@@ -84,7 +84,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(AppStrings.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(AppStrings.delete, style: const TextStyle(color: AppColors.error)),
+            child: Text(AppStrings.delete, style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -107,7 +107,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
               children: [
-                Text(AppStrings.familyHelp, style: const TextStyle(color: AppColors.textSecondary)),
+                Text(AppStrings.familyHelp, style: TextStyle(color: AppColors.textSecondary)),
                 const SizedBox(height: 16),
                 _PersonTile(
                   title: '${AppStrings.me} ($me)',
@@ -119,7 +119,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
                   Padding(
                     padding: const EdgeInsets.only(top: 24),
                     child: Text(AppStrings.noFamilyYet,
-                        textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+                        textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                   ),
                 for (final m in members)
                   _PersonTile(

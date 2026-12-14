@@ -74,17 +74,17 @@ class _SlideDeckState extends State<SlideDeck> {
                         child: Container(
                           width: 180,
                           height: 180,
-                          decoration: const BoxDecoration(color: AppColors.blueSoft, shape: BoxShape.circle),
+                          decoration: BoxDecoration(color: AppColors.blueSoft, shape: BoxShape.circle),
                           child: Icon(slide.icon, size: 84, color: AppColors.blue),
                         ),
                       ),
                       const SizedBox(height: 48),
                       Text(slide.title,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 28, fontWeight: FontWeight.w700, color: AppColors.navy, height: 1.15)),
                       const SizedBox(height: 12),
                       Text(slide.body,
-                          style: const TextStyle(fontSize: 16, color: AppColors.textSecondary, height: 1.5)),
+                          style: TextStyle(fontSize: 16, color: AppColors.textSecondary, height: 1.5)),
                     ],
                   ),
                 );

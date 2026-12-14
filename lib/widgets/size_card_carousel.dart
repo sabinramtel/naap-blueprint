@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/auth_service.dart';
 import '../services/home_repository.dart';
-import '../utils/size_recommender.dart';
+import '../utils/pick.dart';
 import 'page_dots.dart';
 import 'size_profile_card.dart';
 
@@ -28,9 +28,9 @@ class _SizeCardCarouselState extends State<SizeCardCarousel> {
 
   /// Only kinds of clothing we have a size for, in the fixed order.
   List<Garment> get kinds => [
-        for (final g in const [Garment.top, Garment.jeans, Garment.dress])
-          if (widget.data.sizeFor(g) != null) g,
-      ];
+    for (final g in const [Garment.top, Garment.jeans, Garment.dress])
+      if (widget.data.sizeFor(g) != null) g,
+  ];
 
   String get _key => 'naap_size_card_${AuthService.instance.currentUser?.email.toLowerCase() ?? ''}';
 

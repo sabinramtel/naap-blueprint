@@ -44,10 +44,10 @@ class SetupStepScaffold extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (!editing) ...[
-                Text(title, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.navy)),
+                Text(title, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.navy)),
                 const SizedBox(height: 6),
               ],
-              Text(help, style: const TextStyle(color: AppColors.textSecondary)),
+              Text(help, style: TextStyle(color: AppColors.textSecondary)),
               const SizedBox(height: 20),
               Expanded(child: child),
               if (footer != null) footer!,

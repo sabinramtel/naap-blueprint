@@ -1,5 +1,5 @@
 import '../models/product.dart';
-import '../utils/size_recommender.dart';
+import '../utils/pick.dart';
 
 /// Sample products for Home until the shop backend exists (US-020).
 /// Style tags use the ids in data/style_options.dart; brand ids come from data/brands.dart.

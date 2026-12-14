@@ -47,18 +47,18 @@ class AppNotification {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'kind': kind.name,
-        'productId': productId,
-        'createdAt': createdAt.millisecondsSinceEpoch,
-        'read': read,
-      };
+    'id': id,
+    'kind': kind.name,
+    'productId': productId,
+    'createdAt': createdAt.millisecondsSinceEpoch,
+    'read': read,
+  };
 
   factory AppNotification.fromJson(Map<String, dynamic> json) => AppNotification(
-        id: json['id'] as String,
-        kind: NotificationKind.values.byName(json['kind'] as String),
-        productId: json['productId'] as String,
-        createdAt: DateTime.fromMillisecondsSinceEpoch(json['createdAt'] as int),
-        read: (json['read'] as bool?) ?? false,
-      );
+    id: json['id'] as String,
+    kind: NotificationKind.values.byName(json['kind'] as String),
+    productId: json['productId'] as String,
+    createdAt: DateTime.fromMillisecondsSinceEpoch(json['createdAt'] as int),
+    read: (json['read'] as bool?) ?? false,
+  );
 }

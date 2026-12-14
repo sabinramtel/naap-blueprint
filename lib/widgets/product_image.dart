@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/product.dart';
-import '../utils/size_recommender.dart';
+import '../utils/pick.dart';
 import 'skeleton_box.dart';
 
 /// US-022: a product photo that never leaves a blank gap.
@@ -49,7 +49,7 @@ class ProductImage extends StatelessWidget {
         // Decode at the size we draw, not the full photo: less memory per card.
         cacheHeight: (height * MediaQuery.of(context).devicePixelRatio).round(),
         loadingBuilder: (context, child, progress) =>
-            progress == null ? child : SkeletonBox(height: height, radius: radius),
+        progress == null ? child : SkeletonBox(height: height, radius: radius),
         errorBuilder: (_, __, ___) => _tile(),
       ),
     );

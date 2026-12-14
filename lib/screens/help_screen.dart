@@ -49,7 +49,7 @@ class _HelpScreenState extends State<HelpScreen> {
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: AppColors.border),
+      borderSide: BorderSide(color: AppColors.border),
     ),
   );
 
@@ -61,7 +61,7 @@ class _HelpScreenState extends State<HelpScreen> {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
           Text(AppStrings.commonQuestions,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.navy)),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.navy)),
           const SizedBox(height: 10),
           TextField(
             controller: searchController,
@@ -72,7 +72,7 @@ class _HelpScreenState extends State<HelpScreen> {
           if (shown.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Text(AppStrings.noHelpMatch, style: const TextStyle(color: AppColors.textSecondary)),
+              child: Text(AppStrings.noHelpMatch, style: TextStyle(color: AppColors.textSecondary)),
             ),
           for (final h in shown)
             ExpansionTile(
@@ -80,7 +80,7 @@ class _HelpScreenState extends State<HelpScreen> {
               childrenPadding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
               expandedAlignment: Alignment.centerLeft,
               title: Text(h.question, style: const TextStyle(fontWeight: FontWeight.w600)),
-              children: [Text(h.answer, style: const TextStyle(color: AppColors.textSecondary, height: 1.4))],
+              children: [Text(h.answer, style: TextStyle(color: AppColors.textSecondary, height: 1.4))],
             ),
           const SizedBox(height: 8),
           TextButton.icon(
@@ -90,7 +90,7 @@ class _HelpScreenState extends State<HelpScreen> {
           ),
           const SizedBox(height: 20),
           Text(AppStrings.sendFeedback,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.navy)),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.navy)),
           const SizedBox(height: 10),
           TextField(
             controller: feedbackController,

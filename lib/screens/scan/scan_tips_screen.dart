@@ -50,7 +50,7 @@ class ScanTipsScreen extends StatelessWidget {
                         Container(
                           width: 64,
                           height: 64,
-                          decoration: const BoxDecoration(color: AppColors.blueSoft, shape: BoxShape.circle),
+                          decoration: BoxDecoration(color: AppColors.blueSoft, shape: BoxShape.circle),
                           child: Icon(icon, size: 34, color: AppColors.blue),
                         ),
                         const SizedBox(width: 16),
@@ -60,7 +60,7 @@ class ScanTipsScreen extends StatelessWidget {
                             children: [
                               Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                               const SizedBox(height: 4),
-                              Text(body, style: const TextStyle(color: AppColors.textSecondary)),
+                              Text(body, style: TextStyle(color: AppColors.textSecondary)),
                             ],
                           ),
                         ),

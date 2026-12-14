@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import 'firebase_repo.dart';
+
 /// Firebase Authentication calls (US-001 to US-008), and nothing else.
 ///
 /// Every method talks straight to Firebase and lets Firebase's own errors
@@ -90,5 +92,6 @@ class AuthRepo {
       if (_googleReady) await GoogleSignIn.instance.signOut();
     } catch (_) {}
     await _auth.signOut();
+    FirebaseRepo.reset(); // the next account starts with a clean refresh list
   }
 }

@@ -105,7 +105,7 @@ class _HeightRulerState extends State<HeightRuler> {
                           OverflowBox(
                             maxWidth: 40,
                             child: Text('$cm',
-                                style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                                style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                           ),
                       ],
                     );

@@ -18,6 +18,10 @@ class NotificationStore {
 
   final ValueNotifier<int> unread = ValueNotifier<int>(0);
 
+  /// Ids of unread notifications from the last load. A HashSet, so marking
+  /// one as read is O(1) and doesn't reload the whole list.
+  final Set<String> _unreadIds = <String>{};
+
   Future<List<AppNotification>> load(String email, {DateTime? now}) async {
     final saved = await NotificationRepo.instance.list();
     var list = [for (final json in saved) AppNotification.fromJson(json)];
@@ -25,20 +29,22 @@ class NotificationStore {
       list = _samples(now ?? DateTime.now());
       NotificationRepo.instance.addAll([for (final n in list) n.toJson()]);
     }
-    unread.value = list.where((n) => !n.read).length;
+    _unreadIds
+      ..clear()
+      ..addAll([for (final n in list) if (!n.read) n.id]);
+    unread.value = _unreadIds.length;
     return list;
   }
 
   /// Adds one notification. It shows first because it is the newest.
   Future<void> add(String email, AppNotification n) async {
     NotificationRepo.instance.addAll([n.toJson()]);
-    unread.value++;
+    if (!n.read && _unreadIds.add(n.id)) unread.value = _unreadIds.length;
   }
 
   Future<void> markRead(String email, String id) async {
     NotificationRepo.instance.markRead(id);
-    final list = await load(email);
-    unread.value = list.where((n) => !n.read).length;
+    if (_unreadIds.remove(id)) unread.value = _unreadIds.length;
   }
 
   List<AppNotification> _samples(DateTime now) => [

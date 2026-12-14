@@ -84,7 +84,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 if (error != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 10),
-                    child: Text(error!, style: const TextStyle(color: AppColors.error)),
+                    child: Text(error!, style: TextStyle(color: AppColors.error)),
                   ),
                 const SizedBox(height: 24),
                 PrimaryButton(label: AppStrings.save, loading: loading, onPressed: _save),

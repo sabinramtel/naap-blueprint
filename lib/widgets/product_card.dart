@@ -37,7 +37,7 @@ class ProductCard extends StatelessWidget {
                     bottom: 8,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(color: AppColors.navy, borderRadius: BorderRadius.circular(10)),
+                      decoration: BoxDecoration(color: AppColors.brandNavy, borderRadius: BorderRadius.circular(10)),
                       child: Text(
                         '${AppStrings.yourSize}: $recommendedSize',
                         style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
@@ -50,9 +50,9 @@ class ProductCard extends StatelessWidget {
             Text(brand,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
+                style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
             Text(product.name,
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.textSecondary)),
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: 2),
             Text(AppStrings.price(product.priceNpr), style: const TextStyle(fontWeight: FontWeight.w600)),
           ],

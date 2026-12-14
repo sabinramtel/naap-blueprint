@@ -1,4 +1,4 @@
-import '../utils/size_recommender.dart';
+import '../utils/pick.dart';
 
 /// A product shown on Home and its product page (US-020).
 class Product {

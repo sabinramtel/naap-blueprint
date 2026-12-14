@@ -87,6 +87,8 @@ class _ScanPreviewScreenState extends State<ScanPreviewScreen> {
             Image.file(
               widget.photoFile,
               fit: BoxFit.contain,
+              // Decode at screen width, not the full camera photo: much less memory.
+              cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round(),
             ),
 
             // ── Top bar: step label ──
@@ -272,7 +274,7 @@ class _RetakeConfirmSheet extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  const Text(
+                  Text(
                     'Retake this photo?',
                     style: TextStyle(
                       color: AppColors.textPrimary,
@@ -281,7 +283,7 @@ class _RetakeConfirmSheet extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'The photo will be deleted and the camera will reopen.',
                     style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
                   ),
@@ -306,7 +308,7 @@ class _RetakeConfirmSheet extends StatelessWidget {
                     width: double.infinity,
                     child: TextButton(
                       onPressed: onCancel,
-                      child: const Text(
+                      child: Text(
                         'Cancel',
                         style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
                       ),

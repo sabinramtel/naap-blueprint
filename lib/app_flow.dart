@@ -91,7 +91,7 @@ class AppFlow {
   static void goAndClear(BuildContext context, Widget next) {
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => next),
-      (route) => false,
+          (route) => false,
     );
   }
 }

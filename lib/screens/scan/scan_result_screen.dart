@@ -40,7 +40,7 @@ class ScanResultScreen extends StatelessWidget {
                 ),
               ),
             Text(m.isSample ? AppStrings.scanDemoNote : AppStrings.scanEstimateNote,
-                style: const TextStyle(color: AppColors.textSecondary)),
+                style: TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: 12),
             for (final (label, value) in rows)
               ListTile(

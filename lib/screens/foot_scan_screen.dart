@@ -116,7 +116,7 @@ class _FootScanScreenState extends State<FootScanScreen> {
             leading: CircleAvatar(
               radius: 14,
               backgroundColor: AppColors.blueSoft,
-              child: Text('${i + 1}', style: const TextStyle(color: AppColors.blue, fontWeight: FontWeight.w700)),
+              child: Text('${i + 1}', style: TextStyle(color: AppColors.blue, fontWeight: FontWeight.w700)),
             ),
             title: Text(steps[i]),
           ),
@@ -200,16 +200,16 @@ class _FootScanScreenState extends State<FootScanScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       children: [
-        Text(AppStrings.footLength, style: const TextStyle(color: AppColors.textSecondary)),
+        Text(AppStrings.footLength, style: TextStyle(color: AppColors.textSecondary)),
         Text('${cm.toStringAsFixed(1)} cm',
-            style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w800, color: AppColors.navy)),
+            style: TextStyle(fontSize: 36, fontWeight: FontWeight.w800, color: AppColors.navy)),
         const SizedBox(height: 16),
         Card(
           elevation: 0,
           color: AppColors.card,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
-            side: const BorderSide(color: AppColors.border),
+            side: BorderSide(color: AppColors.border),
           ),
           child: Column(
             children: [
@@ -218,14 +218,14 @@ class _FootScanScreenState extends State<FootScanScreen> {
                 ListTile(
                   title: Text(rows[i].$1),
                   trailing: Text(rows[i].$2,
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18, color: AppColors.navy)),
+                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18, color: AppColors.navy)),
                 ),
               ],
             ],
           ),
         ),
         const SizedBox(height: 12),
-        Text(AppStrings.shoeSizeNote, style: const TextStyle(color: AppColors.textSecondary)),
+        Text(AppStrings.shoeSizeNote, style: TextStyle(color: AppColors.textSecondary)),
         const SizedBox(height: 20),
         PrimaryButton(
           label: AppStrings.measureAgain,

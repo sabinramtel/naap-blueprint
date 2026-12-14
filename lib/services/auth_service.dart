@@ -10,8 +10,14 @@ import '../models/naap_user.dart';
 import '../repo/auth_repo.dart';
 import '../repo/profile_repo.dart';
 import '../utils/login_guard.dart';
+import 'follow_store.dart';
 import 'language_controller.dart';
+import 'post_store.dart';
+import 'report_store.dart';
+import 'saved_store.dart';
 import 'session_store.dart';
+import 'shop_store.dart';
+import 'social_store.dart';
 
 /// Error shown to the user. [code] is for tests and logs, [message] is for the screen.
 class AuthException implements Exception {
@@ -206,6 +212,14 @@ class AuthService {
 
   Future<void> logOut() async {
     _currentUser = null;
+    // Sprint 5: forget the last account's shops, posts, follows, likes,
+    // saves and reports kept in memory, so the next account starts clean.
+    ShopStore.instance.clear();
+    PostStore.instance.clear();
+    FollowStore.instance.clear();
+    SocialStore.instance.clear();
+    SavedStore.instance.clear();
+    ReportStore.instance.clear();
     await _session.clear();
     await _repo.signOut();
   }

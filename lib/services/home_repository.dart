@@ -3,8 +3,7 @@ import '../data/catalog.dart';
 import '../models/measurements.dart';
 import '../models/product.dart';
 import '../models/user_profile.dart';
-import '../utils/picks.dart';
-import '../utils/size_recommender.dart';
+import '../utils/pick.dart';
 import 'measurement_store.dart';
 import 'profile_store.dart';
 
@@ -44,8 +43,8 @@ class HomeRepository {
 
   static Future<HomeData> load(String email) async {
     final (profile, measurements) = await (
-      ProfileStore.instance.load(email),
-      MeasurementStore.instance.load(email),
+    ProfileStore.instance.load(email),
+    MeasurementStore.instance.load(email),
     ).wait;
     final styles = {...?profile?.styles};
     return HomeData(

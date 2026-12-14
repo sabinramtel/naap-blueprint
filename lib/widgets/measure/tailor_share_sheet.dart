@@ -79,7 +79,7 @@ class _TailorSheetState extends State<_TailorSheet> {
         children: [
           Text(AppStrings.tailorSheetTitle, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
-          Text(AppStrings.tailorSheetHelp, style: const TextStyle(color: AppColors.textSecondary)),
+          Text(AppStrings.tailorSheetHelp, style: TextStyle(color: AppColors.textSecondary)),
           const SizedBox(height: 8),
           for (final m in BodyMeasure.values)
             if (widget.values[m] != null)

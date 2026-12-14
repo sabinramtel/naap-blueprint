@@ -148,10 +148,10 @@ class _ScanProcessingScreenState extends State<ScanProcessingScreen> {
                   child: ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: done.contains(s)
-                        ? const Icon(Icons.check_circle, color: AppColors.success, size: 28)
+                        ? Icon(Icons.check_circle, color: AppColors.success, size: 28)
                         : s == step && error == null
                             ? const SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3))
-                            : const Icon(Icons.radio_button_unchecked, color: AppColors.border, size: 28),
+                            : Icon(Icons.radio_button_unchecked, color: AppColors.border, size: 28),
                     title: Text(_label(s),
                         style: TextStyle(
                           fontSize: 17,
@@ -168,7 +168,7 @@ class _ScanProcessingScreenState extends State<ScanProcessingScreen> {
                     color: AppColors.error.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Text(error!, style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
+                  child: Text(error!, style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
                 ),
                 const Spacer(),
                 if (noBody)

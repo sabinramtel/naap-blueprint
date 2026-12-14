@@ -2,21 +2,111 @@ rules_version = '2';
 
 // NAAP: each signed-in person can read and write only their own folder,
 // users/{uid} and everything inside it, and can send feedback and brand
-// requests. Anything else is refused.
+// requests. Shops and posts (Sprint 5) can be read by anyone signed in.
+// Anything else is refused.
 // Paste this into Firebase console > Firestore Database > Rules, then Publish.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isOwner(shopId) {
+      return signedIn() && request.auth.uid == shopId;
+    }
+    function shopApproved() {
+      return get(/databases/$(database)/documents/shops/$(request.auth.uid)).data.status == 'approved';
+    }
+    // Only [field] changes, and only by one up or down: likes, comments,
+    // reports and followers are counters anyone signed in can move by one.
+    function counterStep(field) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([field])
+        && (request.resource.data[field] == resource.data[field] + 1
+          || request.resource.data[field] == resource.data[field] - 1);
+    }
+
+    // My own data: profile, measurements, scans, notifications, and from
+    // Sprint 5 the shops I follow, posts I like, save or hid.
     match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if signedIn() && request.auth.uid == uid;
     }
 
     // Help feedback and brand requests: anyone signed in can send one in
     // their own name. Only the team reads them, in the Firebase console.
     match /feedback/{id} {
-      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
     }
     match /brandRequests/{id} {
-      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+    }
+
+    // US-059: reports go to the team only.
+    match /reports/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+    }
+
+    // US-051: a shop asks for the verified badge. Only the team reads it.
+    match /badgeRequests/{shopId} {
+      allow create, update: if isOwner(shopId) && request.resource.data.shopId == shopId;
+    }
+
+    // US-046: one shop per account, at shops/{ownerUid}. The owner creates it
+    // as pending and unverified; only the team (in the console) can approve
+    // it or give it the badge. Followers move by one (US-053).
+    match /shops/{shopId} {
+      allow read: if signedIn();
+      allow create: if isOwner(shopId)
+        && request.resource.data.status == 'pending'
+        && request.resource.data.verified == false
+        && request.resource.data.followers == 0;
+      allow update: if (isOwner(shopId)
+          && request.resource.data.status == resource.data.status
+          && request.resource.data.verified == resource.data.verified
+          && request.resource.data.followers == resource.data.followers)
+        || (signedIn() && counterStep('followers'));
+
+      // US-047: drafts are private to the shop owner.
+      match /drafts/{postId} {
+        allow read, write: if isOwner(shopId);
+      }
+
+      // US-053: who follows the shop. Each person adds or removes only themselves.
+      match /followers/{uid} {
+        allow read: if signedIn();
+        allow create, delete: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    // US-047: published posts. Anyone signed in reads them; only an approved
+    // shop posts, and only in its own name. Anyone signed in may move the
+    // like, comment or report counter by one (US-054, US-059).
+    match /posts/{postId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.shopId == request.auth.uid
+        && shopApproved();
+      allow update: if (signedIn()
+          && resource.data.shopId == request.auth.uid
+          && request.resource.data.shopId == request.auth.uid)
+        || (signedIn() && (counterStep('likes') || counterStep('comments') || counterStep('reports')));
+      allow delete: if signedIn() && resource.data.shopId == request.auth.uid;
+
+      // Photos are written in the same batch as their post, so getAfter
+      // checks the post as it will be once the batch is saved.
+      match /photos/{index} {
+        allow read: if signedIn();
+        allow create, update: if signedIn()
+          && request.resource.data.shopId == request.auth.uid
+          && getAfter(/databases/$(database)/documents/posts/$(postId)).data.shopId == request.auth.uid;
+        allow delete: if signedIn()
+          && (resource == null || resource.data.shopId == request.auth.uid);
+      }
+
+      // US-054: anyone signed in comments in their own name and deletes only their own.
+      match /comments/{commentId} {
+        allow read: if signedIn();
+        allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+        allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      }
     }
   }
 }

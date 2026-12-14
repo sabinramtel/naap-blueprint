@@ -32,7 +32,7 @@ class PrimaryButton extends StatelessWidget {
           ? OutlinedButton(
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.navy,
-                side: const BorderSide(color: AppColors.border),
+                side: BorderSide(color: AppColors.border),
                 shape: shape,
               ),
               onPressed: loading ? null : onPressed,
@@ -41,7 +41,7 @@ class PrimaryButton extends StatelessWidget {
           : ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.blue,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.onBlue,
                 disabledBackgroundColor: AppColors.blue.withValues(alpha: 0.5),
                 shape: shape,
               ),

@@ -28,10 +28,10 @@ class DeviceUnsupportedScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.card,
         elevation: 0,
         foregroundColor: AppColors.textPrimary,
-        title: const Text(
+        title: Text(
           'Body scan',
           style: TextStyle(
             fontWeight: FontWeight.w700,
@@ -54,7 +54,7 @@ class DeviceUnsupportedScreen extends StatelessWidget {
                   color: AppColors.error.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.smartphone_outlined,
                   size: 44,
                   color: AppColors.error,
@@ -66,7 +66,7 @@ class DeviceUnsupportedScreen extends StatelessWidget {
             // ── Title ──
             Text(
               reason.title,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 22,
                 fontWeight: FontWeight.w800,
@@ -77,7 +77,7 @@ class DeviceUnsupportedScreen extends StatelessWidget {
             // ── Explanation (US-037 AC3: clear message) ──
             Text(
               reason.message,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 15,
                 height: 1.5,
@@ -87,7 +87,7 @@ class DeviceUnsupportedScreen extends StatelessWidget {
 
             // ── Settings shortcut (Android) ──
             if (reason == DeviceUnsupportedReason.androidVersionTooLow) ...[
-              const Text(
+              Text(
                 'You can still use NAAP by entering your measurements by hand below.',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
               ),
@@ -102,7 +102,7 @@ class DeviceUnsupportedScreen extends StatelessWidget {
                 label: const Text('Open phone settings'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.blue,
-                  side: const BorderSide(color: AppColors.blue),
+                  side: BorderSide(color: AppColors.blue),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   shape: RoundedRectangleBorder(
@@ -147,7 +147,7 @@ class DeviceUnsupportedScreen extends StatelessWidget {
               width: double.infinity,
               child: TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text(
+                child: Text(
                   'Go back',
                   style: TextStyle(
                     color: AppColors.textSecondary,

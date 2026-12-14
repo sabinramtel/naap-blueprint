@@ -48,7 +48,7 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
   CameraController? camera;
   StreamSubscription<AccelerometerEvent>? tiltSub;
   late final CaptureCountdown countdown =
-      CaptureCountdown(onTick: (left) => setState(() => secondsLeft = left), onFinished: _capture);
+  CaptureCountdown(onTick: (left) => setState(() => secondsLeft = left), onFinished: _capture);
 
   ScanView view = ScanView.front;
   File? frontPhoto;

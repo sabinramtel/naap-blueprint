@@ -68,10 +68,10 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.card,
         elevation: 0,
         foregroundColor: AppColors.textPrimary,
-        title: const Text(
+        title: Text(
           'Scan history',
           style: TextStyle(
             fontWeight: FontWeight.w700,
@@ -81,7 +81,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
         ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.blue))
+          ? Center(child: CircularProgressIndicator(color: AppColors.blue))
           : _records.isEmpty
               ? const _EmptyState()
               : _HistoryList(
@@ -145,7 +145,7 @@ class _ScanCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(16),
         border: isCurrent
             ? Border.all(color: AppColors.blue, width: 2)
@@ -172,7 +172,7 @@ class _ScanCard extends StatelessWidget {
                             color: AppColors.blueSoft,
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: const Text(
+                          child: Text(
                             'Current',
                             style: TextStyle(
                               color: AppColors.blue,
@@ -183,7 +183,7 @@ class _ScanCard extends StatelessWidget {
                         ),
                       Text(
                         _formatDate(record.scannedAt),
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textPrimary,
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
@@ -191,7 +191,7 @@ class _ScanCard extends StatelessWidget {
                       ),
                       Text(
                         _formatTime(record.scannedAt),
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 12,
                         ),
@@ -202,7 +202,7 @@ class _ScanCard extends StatelessWidget {
                 // Delete button (US-036 AC4) — hidden for the current scan.
                 if (!isCurrent)
                   IconButton(
-                    icon: const Icon(Icons.delete_outline, color: AppColors.error),
+                    icon: Icon(Icons.delete_outline, color: AppColors.error),
                     tooltip: 'Delete scan',
                     onPressed: onDelete,
                   ),
@@ -277,7 +277,7 @@ class _MeasRow extends StatelessWidget {
             width: 80,
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 13,
               ),
@@ -285,7 +285,7 @@ class _MeasRow extends StatelessWidget {
           ),
           Text(
             '${value.toStringAsFixed(1)} cm',
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w600,
               fontSize: 14,
@@ -323,7 +323,7 @@ class _EmptyState extends StatelessWidget {
           children: [
             Icon(Icons.history, size: 64, color: Colors.grey.shade300),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'No scans yet',
               style: TextStyle(
                 color: AppColors.textPrimary,
@@ -332,7 +332,7 @@ class _EmptyState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Complete your first body scan and your history will appear here.',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
@@ -361,7 +361,7 @@ class _DeleteConfirmDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel',
+          child: Text('Cancel',
               style: TextStyle(color: AppColors.textSecondary)),
         ),
         ElevatedButton(

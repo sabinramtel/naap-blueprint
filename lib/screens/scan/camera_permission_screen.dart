@@ -81,11 +81,11 @@ class _CameraPermissionScreenState extends State<CameraPermissionScreen> with Wi
                   textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
               const SizedBox(height: 12),
               Text(denied ? AppStrings.cameraOffBody : AppStrings.cameraWhyBody,
-                  textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, color: AppColors.textSecondary)),
+                  textAlign: TextAlign.center, style: TextStyle(fontSize: 16, color: AppColors.textSecondary)),
               if (!denied) ...[
                 const SizedBox(height: 12),
                 Text(AppStrings.cameraWhyPrivacy,
-                    textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+                    textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
               ],
               const Spacer(),
               if (denied)

@@ -7,6 +7,7 @@ import '../constants/app_strings.dart';
 import '../models/user_profile.dart';
 import '../services/auth_service.dart';
 import '../services/profile_store.dart';
+import '../utils/date_text.dart';
 import '../utils/profile_helpers.dart';
 import '../utils/validators.dart';
 import '../widgets/app_text_field.dart';
@@ -14,7 +15,10 @@ import '../widgets/primary_button.dart';
 import '../widgets/profile_avatar.dart';
 
 /// US-011: name, date of birth (18+) and an optional photo.
-/// With [editing] true it is opened from Home and simply goes back after saving.
+/// The date is typed as DD/MM/YYYY and the slashes fill in by themselves;
+/// the calendar button is still there for anyone who prefers to pick it.
+/// With [editing] true it is opened from Profile (US-061): Save goes back
+/// after saving, and Cancel goes back without saving anything.
 class ProfileSetupScreen extends StatefulWidget {
   final bool editing;
 
@@ -27,6 +31,7 @@ class ProfileSetupScreen extends StatefulWidget {
 class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   final formKey = GlobalKey<FormState>();
   final nameController = TextEditingController();
+  final dateController = TextEditingController();
   UserProfile? saved;
   DateTime? birthDate;
   String? photoPath;
@@ -49,6 +54,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       saved = p;
       if (p.name.isNotEmpty) nameController.text = p.name;
       birthDate = p.birthDate;
+      if (p.birthDate != null) dateController.text = DateText.show(p.birthDate!);
       photoPath = p.photoPath;
     });
   }
@@ -61,11 +67,38 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       firstDate: DateTime(now.year - 100),
       lastDate: now,
       helpText: AppStrings.dateOfBirth,
+      // Typing happens in the field itself, so the picker only shows the calendar.
+      initialEntryMode: DatePickerEntryMode.calendarOnly,
     );
     if (picked == null) return;
     setState(() {
       birthDate = picked;
+      dateController.text = DateText.show(picked);
       dateError = ProfileHelpers.isOldEnough(picked, now) ? null : AppStrings.underAge;
+    });
+  }
+
+  /// Called on every key press in the date field. Nothing is checked until all
+  /// 8 digits are in, so the user isn't told off halfway through typing.
+  void _onDateTyped(String text) {
+    final now = DateTime.now();
+    setState(() {
+      if (text.length < DateText.length) {
+        birthDate = null;
+        dateError = null;
+        return;
+      }
+      final date = DateText.parse(text);
+      if (date == null) {
+        birthDate = null;
+        dateError = AppStrings.invalidDate;
+      } else if (date.isAfter(now)) {
+        birthDate = null;
+        dateError = AppStrings.futureDate;
+      } else {
+        birthDate = date;
+        dateError = ProfileHelpers.isOldEnough(date, now) ? null : AppStrings.underAge;
+      }
     });
   }
 
@@ -87,7 +120,9 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     final now = DateTime.now();
     setState(() {
       if (birthDate == null) {
-        dateError = AppStrings.pickDateOfBirth;
+        dateError = dateController.text.length == DateText.length
+            ? AppStrings.invalidDate
+            : AppStrings.pickDateOfBirth;
       } else if (!ProfileHelpers.isOldEnough(birthDate!, now)) {
         dateError = AppStrings.underAge;
       } else {
@@ -113,6 +148,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   @override
   void dispose() {
     nameController.dispose();
+    dateController.dispose();
     super.dispose();
   }
 
@@ -155,38 +191,54 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                   onChanged: (_) => setState(() {}), // keeps the initials in step with the name
                 ),
                 const SizedBox(height: 14),
-                InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: _pickDate,
-                  child: InputDecorator(
-                    decoration: InputDecoration(
-                      labelText: AppStrings.dateOfBirth,
-                      errorText: dateError,
-                      errorMaxLines: 2,
-                      prefixIcon: const Icon(Icons.cake_outlined, color: AppColors.textSecondary),
-                      filled: true,
-                      fillColor: AppColors.card,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: AppColors.border),
-                      ),
+                TextField(
+                  controller: dateController,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [DateTextFormatter()],
+                  onChanged: _onDateTyped,
+                  decoration: InputDecoration(
+                    labelText: AppStrings.dateOfBirth,
+                    hintText: AppStrings.dateHint,
+                    errorText: dateError,
+                    errorMaxLines: 2,
+                    prefixIcon: Icon(Icons.cake_outlined, color: AppColors.textSecondary),
+                    suffixIcon: IconButton(
+                      tooltip: AppStrings.openCalendar,
+                      onPressed: _pickDate,
+                      icon: Icon(Icons.calendar_month_outlined, color: AppColors.textSecondary),
                     ),
-                    child: Text(
-                      birthDate == null ? AppStrings.tapToChoose : ProfileHelpers.formatDate(birthDate!),
-                      style: TextStyle(
-                          color: birthDate == null ? AppColors.textSecondary : AppColors.textPrimary,
-                          fontSize: 16),
+                    filled: true,
+                    fillColor: AppColors.card,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(color: AppColors.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(color: AppColors.blue, width: 2),
                     ),
                   ),
                 ),
                 const SizedBox(height: 28),
-                // US-011: Continue only becomes active once a name and a date are filled in.
+                // US-011: during setup, Continue only becomes active once a name and a date are filled in.
+                // US-061: when editing, Save stays active so an empty name shows "Enter your name."
                 PrimaryButton(
                   label: widget.editing ? AppStrings.save : AppStrings.continueText,
                   loading: loading,
-                  onPressed: nameController.text.trim().isNotEmpty && birthDate != null ? _continue : null,
+                  onPressed: (widget.editing || nameController.text.trim().isNotEmpty) && birthDate != null
+                      ? _continue
+                      : null,
                 ),
+                // US-061: Cancel leaves without saving any change.
+                if (widget.editing) ...[
+                  const SizedBox(height: 10),
+                  PrimaryButton(
+                    label: AppStrings.cancel,
+                    outlined: true,
+                    onPressed: loading ? null : () => Navigator.of(context).pop(false),
+                  ),
+                ],
               ],
             ),
           ),

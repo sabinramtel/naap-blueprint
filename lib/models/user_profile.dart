@@ -27,6 +27,8 @@ class UserProfile {
     this.brands,
   });
 
+  bool get isComplete => name.isNotEmpty;
+
   UserProfile copyWith({
     String? name,
     DateTime? birthDate,
@@ -52,28 +54,28 @@ class UserProfile {
   }
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'birthDate': birthDate?.millisecondsSinceEpoch,
-        'photoPath': photoPath,
-        'heightCm': heightCm,
-        'prefersImperial': prefersImperial,
-        'language': language,
-        'fit': fit,
-        'styles': styles,
-        'brands': brands,
-      };
+    'name': name,
+    'birthDate': birthDate?.millisecondsSinceEpoch,
+    'photoPath': photoPath,
+    'heightCm': heightCm,
+    'prefersImperial': prefersImperial,
+    'language': language,
+    'fit': fit,
+    'styles': styles,
+    'brands': brands,
+  };
 
   factory UserProfile.fromJson(Map<String, dynamic> json) => UserProfile(
-        name: (json['name'] as String?) ?? '',
-        birthDate: json['birthDate'] == null
-            ? null
-            : DateTime.fromMillisecondsSinceEpoch(json['birthDate'] as int),
-        photoPath: json['photoPath'] as String?,
-        heightCm: json['heightCm'] as int?,
-        prefersImperial: (json['prefersImperial'] as bool?) ?? false,
-        language: json['language'] as String?,
-        fit: json['fit'] as String?,
-        styles: (json['styles'] as List?)?.cast<String>(),
-        brands: (json['brands'] as List?)?.cast<String>(),
-      );
+    name: (json['name'] as String?) ?? '',
+    birthDate: json['birthDate'] == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(json['birthDate'] as int),
+    photoPath: json['photoPath'] as String?,
+    heightCm: json['heightCm'] as int?,
+    prefersImperial: (json['prefersImperial'] as bool?) ?? false,
+    language: json['language'] as String?,
+    fit: json['fit'] as String?,
+    styles: (json['styles'] as List?)?.cast<String>(),
+    brands: (json['brands'] as List?)?.cast<String>(),
+  );
 }

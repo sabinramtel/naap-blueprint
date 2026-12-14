@@ -10,7 +10,7 @@ class ScanRepo {
   /// Every scan as saved JSON, newest first.
   Future<List<Map<String, dynamic>>> list(String owner) async {
     final scans = FirebaseRepo.person(owner)?.collection('scans');
-    final docs = await FirebaseRepo.query(scans?.orderBy('scannedAt', descending: true));
+    final docs = await FirebaseRepo.query(scans?.orderBy('scannedAt', descending: true), key: scans?.path ?? '');
     return [for (final d in docs) d.data()];
   }
 

@@ -24,7 +24,7 @@ class ComingSoonTab extends StatelessWidget {
           Icon(icon, size: 72, color: AppColors.blue),
           const SizedBox(height: 16),
           Text(AppStrings.comingSoon,
-              textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, color: AppColors.textSecondary)),
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 16, color: AppColors.textSecondary)),
         ],
       ),
     );

@@ -87,64 +87,64 @@ class _HeightScreenState extends State<HeightScreen> {
         child: !ready
             ? const Center(child: CircularProgressIndicator())
             : Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(AppStrings.howTall,
-                        style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.navy)),
-                    const SizedBox(height: 6),
-                    Text(AppStrings.heightHelp, style: TextStyle(color: AppColors.textSecondary)),
-                    const SizedBox(height: 20),
-                    Center(
-                      child: SegmentedButton<bool>(
-                        segments: const [
-                          ButtonSegment(value: false, label: Text(AppStrings.centimetres)),
-                          ButtonSegment(value: true, label: Text(AppStrings.feetInches)),
-                        ],
-                        selected: {imperial},
-                        onSelectionChanged: (s) => setState(() => imperial = s.first),
-                      ),
-                    ),
-                    const Spacer(),
-                    // Tap the number to type it instead of dragging.
-                    Semantics(
-                      button: true,
-                      label: AppStrings.typeYourHeight,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(16),
-                        onTap: _typeHeight,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Column(
-                            children: [
-                              Text(shown,
-                                  style: const TextStyle(
-                                      fontSize: 44, fontWeight: FontWeight.w800, color: AppColors.navy)),
-                              Text('$other  ·  ${AppStrings.tapToType}',
-                                  style: const TextStyle(color: AppColors.textSecondary)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    HeightRuler(
-                      key: ValueKey(rulerVersion),
-                      min: UnitConverter.minHeightCm,
-                      max: UnitConverter.maxHeightCm,
-                      value: heightCm,
-                      onChanged: (v) => setState(() => heightCm = v),
-                    ),
-                    const Spacer(),
-                    PrimaryButton(
-                      label: widget.editing ? AppStrings.save : AppStrings.continueText,
-                      loading: loading,
-                      onPressed: _save,
-                    ),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(AppStrings.howTall,
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.navy)),
+              const SizedBox(height: 6),
+              Text(AppStrings.heightHelp, style: TextStyle(color: AppColors.textSecondary)),
+              const SizedBox(height: 20),
+              Center(
+                child: SegmentedButton<bool>(
+                  segments: const [
+                    ButtonSegment(value: false, label: Text(AppStrings.centimetres)),
+                    ButtonSegment(value: true, label: Text(AppStrings.feetInches)),
                   ],
+                  selected: {imperial},
+                  onSelectionChanged: (s) => setState(() => imperial = s.first),
                 ),
               ),
+              const Spacer(),
+              // Tap the number to type it instead of dragging.
+              Semantics(
+                button: true,
+                label: AppStrings.typeYourHeight,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: _typeHeight,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Column(
+                      children: [
+                        Text(shown,
+                            style: TextStyle(
+                                fontSize: 44, fontWeight: FontWeight.w800, color: AppColors.navy)),
+                        Text('$other  ·  ${AppStrings.tapToType}',
+                            style: TextStyle(color: AppColors.textSecondary)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              HeightRuler(
+                key: ValueKey(rulerVersion),
+                min: UnitConverter.minHeightCm,
+                max: UnitConverter.maxHeightCm,
+                value: heightCm,
+                onChanged: (v) => setState(() => heightCm = v),
+              ),
+              const Spacer(),
+              PrimaryButton(
+                label: widget.editing ? AppStrings.save : AppStrings.continueText,
+                loading: loading,
+                onPressed: _save,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -205,15 +205,15 @@ class _TypeHeightDialogState extends State<_TypeHeightDialog> {
   }
 
   Widget _box(TextEditingController c, String suffix) => Expanded(
-        child: TextField(
-          controller: c,
-          autofocus: identical(c, first),
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
-          decoration: InputDecoration(suffixText: suffix, border: const OutlineInputBorder()),
-          onSubmitted: (_) => _done(),
-        ),
-      );
+    child: TextField(
+      controller: c,
+      autofocus: identical(c, first),
+      keyboardType: TextInputType.number,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
+      decoration: InputDecoration(suffixText: suffix, border: const OutlineInputBorder()),
+      onSubmitted: (_) => _done(),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -230,7 +230,7 @@ class _TypeHeightDialogState extends State<_TypeHeightDialog> {
           if (error != null)
             Padding(
               padding: const EdgeInsets.only(top: 10),
-              child: Text(error!, style: const TextStyle(color: AppColors.error)),
+              child: Text(error!, style: TextStyle(color: AppColors.error)),
             ),
         ],
       ),

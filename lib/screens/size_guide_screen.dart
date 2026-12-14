@@ -42,12 +42,12 @@ class _SizeGuideScreenState extends State<SizeGuideScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
-          child: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
+          child: Text(title, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
         ),
         for (final b in brands)
           ListTile(
             title: Text(b.name),
-            trailing: Text(_runs(b), style: const TextStyle(color: AppColors.textSecondary)),
+            trailing: Text(_runs(b), style: TextStyle(color: AppColors.textSecondary)),
           ),
       ],
     );

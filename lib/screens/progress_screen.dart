@@ -95,7 +95,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
         ),
         const SizedBox(height: 20),
         Text(AppStrings.changeSinceFirst(changeText),
-            style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.navy)),
+            style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.navy)),
         const SizedBox(height: 12),
         AspectRatio(
           aspectRatio: 1.4,
@@ -115,16 +115,16 @@ class _ProgressScreenState extends State<ProgressScreen> {
         ),
         const SizedBox(height: 12),
         if (pick == null)
-          Text(AppStrings.tapAPoint, style: const TextStyle(color: AppColors.textSecondary))
+          Text(AppStrings.tapAPoint, style: TextStyle(color: AppColors.textSecondary))
         else
           Card(
             elevation: 0,
             color: AppColors.blueSoft,
             child: ListTile(
-              leading: const Icon(Icons.event, color: AppColors.blue),
+              leading: Icon(Icons.event, color: AppColors.blue),
               title: Text(ProfileHelpers.formatDate(series.points[pick].date)),
               trailing: Text(LengthUnits.format(series.points[pick].cm, unit),
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: AppColors.navy)),
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: AppColors.navy)),
             ),
           ),
       ],
@@ -144,7 +144,7 @@ class _NeedMoreScans extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.show_chart, size: 56, color: AppColors.textSecondary),
+          Icon(Icons.show_chart, size: 56, color: AppColors.textSecondary),
           const SizedBox(height: 16),
           Text(AppStrings.needSecondScan, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
           const SizedBox(height: 24),
@@ -211,7 +211,7 @@ class _ProgressPainter extends CustomPainter {
 
   void _text(Canvas canvas, String text, Offset at, double width, TextAlign align) {
     final painter = TextPainter(
-      text: TextSpan(text: text, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+      text: TextSpan(text: text, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
       textAlign: align,
       textDirection: TextDirection.ltr,
     )..layout(minWidth: width, maxWidth: width);

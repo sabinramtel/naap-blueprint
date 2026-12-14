@@ -96,7 +96,7 @@ class _ShoppingForChipState extends State<ShoppingForChip> {
     return Tooltip(
       message: AppStrings.shoppingFor,
       child: ActionChip(
-        avatar: const Icon(Icons.person_outline, size: 18, color: AppColors.navy),
+        avatar: Icon(Icons.person_outline, size: 18, color: AppColors.navy),
         label: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 90),
           child: Text(name, overflow: TextOverflow.ellipsis),

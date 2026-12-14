@@ -43,39 +43,107 @@ class FirebaseRepo {
   /// Starts a write and returns at once. Firestore applies it to the phone's
   /// copy straight away, so the next read already sees it.
   static void write(Future<void> pending, String what) {
-    pending.catchError((Object e) {
+    pending.then<void>((_) {}, onError: (Object e) {
       debugPrint('Firestore write failed ($what): $e');
     });
   }
 
-  /// Reads one document, falling back to the phone's copy when offline.
-  /// Returns null when it doesn't exist or can't be read at all.
+  /// How long a read waits for the server before using the phone's copy.
+  static const Duration serverWait = Duration(seconds: 4);
+
+  /// Paths already refreshed from the server since the app opened. A HashSet,
+  /// so the check is O(1), and each path is fetched from the server at most
+  /// once per session instead of on every screen.
+  static final Set<String> _refreshed = <String>{};
+
+  /// Reads one document. Cache first, so a read the phone already has takes a
+  /// few milliseconds instead of a network round trip:
+  ///
+  /// 1. The phone's copy, which already includes our own unsent writes.
+  ///    A background fetch from the server then updates that copy once, so
+  ///    changes made on another phone show up on the next read.
+  /// 2. Not on the phone yet (first login on this phone): the server, waiting
+  ///    at most [serverWait] so a slow connection can't freeze a button.
+  ///
+  /// Returns null when the document doesn't exist or can't be read.
   static Future<Map<String, dynamic>?> read(DocumentReference<Map<String, dynamic>>? ref) async {
     if (ref == null) return null;
     try {
-      return (await ref.get()).data();
+      final cached = await ref.get(const GetOptions(source: Source.cache));
+      _refreshOnce(ref.path, () => ref.get(const GetOptions(source: Source.server)));
+      return cached.data();
     } catch (_) {
-      try {
-        return (await ref.get(const GetOptions(source: Source.cache))).data();
-      } catch (e) {
-        debugPrint('Firestore read failed (${ref.path}): $e');
-        return null;
-      }
+      // Not on the phone yet.
+    }
+    try {
+      final snap = await ref.get(const GetOptions(source: Source.server)).timeout(serverWait);
+      _refreshed.add(ref.path);
+      return snap.data();
+    } catch (e) {
+      debugPrint('Firestore read failed (${ref.path}): $e');
+      return null;
     }
   }
 
-  /// Runs a query, falling back to the phone's copy when offline.
-  static Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> query(Query<Map<String, dynamic>>? q) async {
-    if (q == null) return [];
+  /// Reads one document from the server, for the rare screen that must see a
+  /// change made somewhere else right now (a shop approved by the team).
+  /// Falls back to the phone's copy when offline.
+  static Future<Map<String, dynamic>?> readFresh(DocumentReference<Map<String, dynamic>> ref) async {
     try {
-      return (await q.get()).docs;
+      final snap = await ref.get(const GetOptions(source: Source.server)).timeout(serverWait);
+      _refreshed.add(ref.path);
+      return snap.data();
     } catch (_) {
-      try {
-        return (await q.get(const GetOptions(source: Source.cache))).docs;
-      } catch (e) {
-        debugPrint('Firestore query failed: $e');
-        return [];
-      }
+      return read(ref);
     }
   }
+
+  /// Runs a query, cache first like [read]. [key] names the query for the
+  /// once-per-session refresh; the collection path is a good key.
+  ///
+  /// An empty answer from the phone can mean "nothing saved" or "never
+  /// fetched", so an empty cache still asks the server once.
+  /// [fresh] skips the phone's copy, for deletes that must see every document.
+  static Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> query(
+    Query<Map<String, dynamic>>? q, {
+    required String key,
+    bool fresh = false,
+  }) async {
+    if (q == null) return [];
+    if (!fresh) {
+      try {
+        final cached = await q.get(const GetOptions(source: Source.cache));
+        if (cached.docs.isNotEmpty || _refreshed.contains(key)) {
+          _refreshOnce(key, () => q.get(const GetOptions(source: Source.server)));
+          return cached.docs;
+        }
+      } catch (_) {
+        // Nothing on the phone yet.
+      }
+    }
+    try {
+      final snap = await q.get(const GetOptions(source: Source.server)).timeout(serverWait);
+      _refreshed.add(key);
+      return snap.docs;
+    } catch (e) {
+      debugPrint('Firestore query failed ($key): $e');
+      return [];
+    }
+  }
+
+  /// Starts one background fetch for [key] per session. The result goes into
+  /// the phone's copy, which the next read picks up.
+  static void _refreshOnce(String key, Future<Object?> Function() fetch) {
+    if (!_refreshed.add(key)) return; // add returns false when it was already there
+    // then(onError:) rather than catchError: the real future holds a snapshot,
+    // and catchError's handler would have to return one too.
+    fetch().then<void>((_) {}, onError: (Object e) {
+      _refreshed.remove(key); // try again next time
+      debugPrint('Firestore refresh failed ($key): $e');
+    });
+  }
+
+  /// Forgets which paths were refreshed. Called on log out, so the next
+  /// account starts clean.
+  static void reset() => _refreshed.clear();
 }

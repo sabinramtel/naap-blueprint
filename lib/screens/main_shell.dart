@@ -4,6 +4,7 @@ import '../constants/app_strings.dart';
 import '../widgets/swipe_tabs.dart';
 import 'home_guide_screen.dart';
 import 'home_screen.dart';
+import 'saved_screen.dart';
 import 'tabs/coming_soon_tab.dart';
 import 'tabs/profile_tab.dart';
 
@@ -76,8 +77,8 @@ class _MainShellState extends State<MainShell> {
               title: AppStrings.tabExplore, icon: Icons.search, scrollController: controllers[1]),
           ComingSoonTab(
               title: AppStrings.tabTryOn, icon: Icons.checkroom, scrollController: controllers[2]),
-          ComingSoonTab(
-              title: AppStrings.tabSaved, icon: Icons.favorite_border, scrollController: controllers[3]),
+          // US-056: saved items.
+          SavedScreen(scrollController: controllers[3], onExplore: () => _select(0)),
           ProfileTab(scrollController: controllers[4]),
         ],
       ),

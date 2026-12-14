@@ -114,14 +114,14 @@ class _BrandScreenState extends State<BrandScreen> {
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppColors.border),
+                borderSide: BorderSide(color: AppColors.border),
               ),
             ),
           ),
           const SizedBox(height: 8),
           Expanded(
             child: shown.isEmpty
-                ? Center(child: Text(AppStrings.noBrandsMatch, style: const TextStyle(color: AppColors.textSecondary)))
+                ? Center(child: Text(AppStrings.noBrandsMatch, style: TextStyle(color: AppColors.textSecondary)))
                 : ListView.builder(
               itemCount: shown.length,
               itemBuilder: (context, i) {
@@ -177,7 +177,7 @@ class SetupStepScaffold extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(help, style: const TextStyle(color: AppColors.textSecondary)),
+            Text(help, style: TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: 16),
             Expanded(child: child),
             if (footer != null) footer!,

@@ -9,7 +9,7 @@ class NotificationRepo {
   /// Every notification as saved JSON, newest first.
   Future<List<Map<String, dynamic>>> list() async {
     final col = FirebaseRepo.userDoc()?.collection('notifications');
-    final docs = await FirebaseRepo.query(col?.orderBy('createdAt', descending: true));
+    final docs = await FirebaseRepo.query(col?.orderBy('createdAt', descending: true), key: col?.path ?? '');
     return [for (final d in docs) d.data()];
   }
 
