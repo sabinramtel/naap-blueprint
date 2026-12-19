@@ -17,6 +17,10 @@ class Measurements {
   /// {'waist'}. The list shows "Edited" beside them.
   final Set<String> edited;
 
+  /// True when the person typed all the values in themselves instead of
+  /// scanning (US-068 AC2), so size advice can say so.
+  final bool typed;
+
   /// The six keys in the order they are listed on screen.
   static const List<String> keys = ['chest', 'waist', 'hip', 'shoulder', 'inseam', 'sleeve'];
 
@@ -30,6 +34,7 @@ class Measurements {
     required this.takenAt,
     this.isSample = false,
     this.edited = const {},
+    this.typed = false,
   });
 
   /// The value for one of [keys]. A switch over six names: O(1).
@@ -58,6 +63,7 @@ class Measurements {
       takenAt: takenAt,
       isSample: isSample,
       edited: {...edited, key},
+      typed: typed,
     );
   }
 
@@ -86,6 +92,7 @@ class Measurements {
         'takenAt': takenAt.millisecondsSinceEpoch,
         'isSample': isSample,
         'edited': edited.toList(),
+        'typed': typed,
       };
 
   factory Measurements.fromJson(Map<String, dynamic> json) => Measurements(
@@ -98,5 +105,6 @@ class Measurements {
         takenAt: DateTime.fromMillisecondsSinceEpoch(json['takenAt'] as int),
         isSample: (json['isSample'] as bool?) ?? false,
         edited: {for (final k in (json['edited'] as List<dynamic>?) ?? const []) k as String},
+        typed: (json['typed'] as bool?) ?? false,
       );
 }

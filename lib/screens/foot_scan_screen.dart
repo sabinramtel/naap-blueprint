@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../constants/app_colors.dart';
 import '../constants/app_strings.dart';
@@ -15,7 +17,8 @@ enum _Step { howTo, tapping, result }
 /// 1. How to stand on the paper against a wall, then take or choose a photo.
 /// 2. Tap the paper's four corners, then the heel and the longest toe.
 ///    A corner at the photo's edge means the paper may be cut off, so the
-///    person is asked to retake the photo.
+///    person is asked to retake the photo. They can also say that a corner
+///    isn't in the photo.
 /// 3. Foot length in cm and the EU, UK and US sizes.
 /// The photo is only read on the phone and is not saved.
 class FootScanScreen extends StatefulWidget {
@@ -33,7 +36,14 @@ class _FootScanScreenState extends State<FootScanScreen> {
   double? footCm;
 
   Future<void> _takePhoto(ImageSource source) async {
-    final picked = await ImagePicker().pickImage(source: source, maxWidth: 2000, imageQuality: 90);
+    final XFile? picked;
+    try {
+      picked = await ImagePicker().pickImage(source: source, maxWidth: 2000, imageQuality: 90);
+    } on PlatformException catch (e) {
+      if (e.code != 'camera_access_denied') rethrow;
+      if (mounted) _showCameraOff();
+      return;
+    }
     if (picked == null) return;
     final file = File(picked.path);
     final image = await decodeImageFromList(await file.readAsBytes());
@@ -46,6 +56,14 @@ class _FootScanScreenState extends State<FootScanScreen> {
       footCm = null;
       step = _Step.tapping;
     });
+  }
+
+  /// The phone stops asking after a few refusals, so this links to Settings.
+  void _showCameraOff() {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(AppStrings.cameraOffTitle),
+      action: SnackBarAction(label: AppStrings.openSettings, onPressed: openAppSettings),
+    ));
   }
 
   void _retake(String message) {
@@ -138,6 +156,11 @@ class _FootScanScreenState extends State<FootScanScreen> {
           child: Text(_instruction,
               textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         ),
+        if (taps.length < 4)
+          TextButton(
+            onPressed: () => _retake(AppStrings.paperNotInPhoto),
+            child: Text(AppStrings.cornersNotVisible),
+          ),
         Expanded(
           child: Center(
             child: AspectRatio(
@@ -193,9 +216,9 @@ class _FootScanScreenState extends State<FootScanScreen> {
     final s = FootGeometry.shoeSizes(cm);
     final rows = [
       ('EU', FootGeometry.sizeText(s.eu)),
-      ('UK', FootGeometry.sizeText(s.uk)),
-      (AppStrings.usMen, FootGeometry.sizeText(s.usMen)),
-      (AppStrings.usWomen, FootGeometry.sizeText(s.usWomen)),
+      (s.isChild ? AppStrings.ukKids : 'UK', FootGeometry.sizeText(s.uk)),
+      (s.isChild ? AppStrings.usKids : AppStrings.usMen, FootGeometry.sizeText(s.us)),
+      if (s.usWomen != null) (AppStrings.usWomen, FootGeometry.sizeText(s.usWomen!)),
     ];
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),

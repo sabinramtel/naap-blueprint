@@ -51,10 +51,27 @@ void main() {
     final s = FootGeometry.shoeSizes(26);
     expect(s.eu, 41);
     expect(s.uk, 7.5);
-    expect(s.usMen, 8.5);
+    expect(s.us, 8.5);
     expect(s.usWomen, 9.5);
     expect(FootGeometry.sizeText(s.eu), '41');
     expect(FootGeometry.sizeText(s.uk), '7.5');
+  });
+
+  test('a small foot gets children\'s sizes', () {
+    final s = FootGeometry.shoeSizes(13);
+    expect(s.isChild, isTrue);
+    expect(s.eu, 22);
+    expect(s.uk, 5);
+    expect(s.us, 6);
+    expect(s.usWomen, isNull);
+  });
+
+  test('no accepted foot length gives a size below 1', () {
+    for (var mm = 100; mm <= 350; mm++) {
+      final s = FootGeometry.shoeSizes(mm / 10);
+      expect(s.uk, greaterThanOrEqualTo(1), reason: '$mm mm');
+      expect(s.us, greaterThanOrEqualTo(1), reason: '$mm mm');
+    }
   });
 
   test('foot lengths outside 10 to 35 cm are rejected', () {

@@ -3,6 +3,7 @@ rules_version = '2';
 // NAAP: each signed-in person can read and write only their own folder,
 // users/{uid} and everything inside it, and can send feedback and brand
 // requests. Shops and posts (Sprint 5) can be read by anyone signed in.
+// The NAAP team (admins, Sprint 6) reviews shops, badges and reports.
 // Anything else is refused.
 // Paste this into Firebase console > Firestore Database > Rules, then Publish.
 service cloud.firestore {
@@ -12,6 +13,11 @@ service cloud.firestore {
     }
     function isOwner(shopId) {
       return signedIn() && request.auth.uid == shopId;
+    }
+    // US-075: the NAAP team. An account is on the team when admins/{uid}
+    // exists; team members add each other by hand in the Firebase console.
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
     function shopApproved() {
       return get(/databases/$(database)/documents/shops/$(request.auth.uid)).data.status == 'approved';
@@ -30,6 +36,11 @@ service cloud.firestore {
       allow read, write: if signedIn() && request.auth.uid == uid;
     }
 
+    // US-075: each team member can check that they are on the list.
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+    }
+
     // Help feedback and brand requests: anyone signed in can send one in
     // their own name. Only the team reads them, in the Firebase console.
     match /feedback/{id} {
@@ -39,14 +50,24 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
     }
 
-    // US-059: reports go to the team only.
+    // US-059: reports go to the team only. US-075: the team reads them on
+    // the Team review screen and clears them once answered.
     match /reports/{id} {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow read, delete: if isAdmin();
     }
 
     // US-051: a shop asks for the verified badge. Only the team reads it.
     match /badgeRequests/{shopId} {
       allow create, update: if isOwner(shopId) && request.resource.data.shopId == shopId;
+      allow read, delete: if isAdmin();
+    }
+
+    // US-065, US-066: a shop's size charts. Everyone signed in reads them;
+    // only the shop's owner saves them.
+    match /sizeCharts/{shopId} {
+      allow read: if signedIn();
+      allow write: if isOwner(shopId);
     }
 
     // US-046: one shop per account, at shops/{ownerUid}. The owner creates it
@@ -62,7 +83,8 @@ service cloud.firestore {
           && request.resource.data.status == resource.data.status
           && request.resource.data.verified == resource.data.verified
           && request.resource.data.followers == resource.data.followers)
-        || (signedIn() && counterStep('followers'));
+        || (signedIn() && counterStep('followers'))
+        || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'verified']));
 
       // US-047: drafts are private to the shop owner.
       match /drafts/{postId} {
@@ -86,8 +108,10 @@ service cloud.firestore {
         && shopApproved();
       allow update: if (signedIn()
           && resource.data.shopId == request.auth.uid
-          && request.resource.data.shopId == request.auth.uid)
-        || (signedIn() && (counterStep('likes') || counterStep('comments') || counterStep('reports')));
+          && request.resource.data.shopId == request.auth.uid
+          && request.resource.data.get('removed', false) == resource.data.get('removed', false))
+        || (signedIn() && (counterStep('likes') || counterStep('comments') || counterStep('reports')))
+        || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['removed', 'reports']));
       allow delete: if signedIn() && resource.data.shopId == request.auth.uid;
 
       // Photos are written in the same batch as their post, so getAfter

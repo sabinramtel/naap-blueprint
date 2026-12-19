@@ -4,6 +4,7 @@ import '../../constants/app_colors.dart';
 import '../../constants/app_strings.dart';
 import '../../data/style_options.dart';
 import '../../models/user_profile.dart';
+import '../../services/admin_store.dart';
 import '../../services/auth_service.dart';
 import '../../services/language_controller.dart';
 import '../../services/profile_store.dart';
@@ -17,6 +18,7 @@ import '../../widgets/logout_sheet.dart';
 import '../../widgets/profile_avatar.dart';
 import '../../widgets/verify_email_banner.dart';
 import '../appearance_screen.dart';
+import '../avatar_screen.dart';
 import '../change_password_screen.dart';
 import '../family_screen.dart';
 import '../following_screen.dart';
@@ -30,6 +32,7 @@ import '../setup/language_screen.dart';
 import '../setup/style_screen.dart';
 import '../shop/shop_signup_screen.dart';
 import '../shop/shop_workspace_screen.dart';
+import '../team_review_screen.dart';
 
 /// US-018: the Profile tab. It holds the Sprint 1 account pieces (they were on
 /// the old Home), plus Preferences where the user changes fit (US-013),
@@ -47,6 +50,9 @@ class ProfileTab extends StatefulWidget {
 class _ProfileTabState extends State<ProfileTab> {
   UserProfile? profile;
 
+  /// US-075: only team accounts see Team review.
+  bool isAdmin = false;
+
   @override
   void initState() {
     super.initState();
@@ -57,8 +63,13 @@ class _ProfileTabState extends State<ProfileTab> {
   Future<void> _load() async {
     final email = AuthService.instance.currentUser?.email;
     if (email == null) return;
-    final p = await ProfileStore.instance.load(email);
-    if (mounted) setState(() => profile = p);
+    final (p, admin) = await (ProfileStore.instance.load(email), AdminStore.instance.isAdmin()).wait;
+    if (mounted) {
+      setState(() {
+        profile = p;
+        isAdmin = admin;
+      });
+    }
   }
 
   @override
@@ -169,6 +180,8 @@ class _ProfileTabState extends State<ProfileTab> {
           _card([
             _tile(Icons.accessibility_new, AppStrings.myMeasurements, null, () => _open(const MeasurementsScreen())),
             _tile(Icons.group_outlined, AppStrings.familyProfiles, null, () => _open(const FamilyScreen())),
+            // US-069: the 3D avatar built from my measurements.
+            _tile(Icons.face_retouching_natural, AppStrings.myAvatar, null, () => _open(const AvatarScreen())),
           ]),
           _heading(AppStrings.preferences),
           _card([
@@ -195,6 +208,14 @@ class _ProfileTabState extends State<ProfileTab> {
             _tile(Icons.favorite_outline, AppStrings.following, null, () => _open(const FollowingScreen())),
             _tile(Icons.storefront_outlined, AppStrings.sellOnNaap, AppStrings.sellOnNaapHelp, _openShop),
           ]),
+          // US-075: shops, badges and reports to review, for the NAAP team only.
+          if (isAdmin) ...[
+            const SizedBox(height: 16),
+            _card([
+              _tile(Icons.admin_panel_settings_outlined, AppStrings.teamReview, AppStrings.teamReviewHelp,
+                  () => _open(const TeamReviewScreen())),
+            ]),
+          ],
           const SizedBox(height: 16),
           _card([
             _tile(Icons.help_outline, AppStrings.helpAndFeedback, null, () => _open(const HelpScreen())),

@@ -518,6 +518,9 @@ class AppStrings {
   static String get undoTap => _t("Undo", "पछाडि फर्कनुहोस्");
   static String get retakePhoto => _t("Retake photo", "फोटो फेरि खिच्नुहोस्");
   static String get footLength => _t("Foot length", "खुट्टाको लम्बाइ");
+  static String get cornersNotVisible => _t("I can't see all four corners", "चारै कुना देखिँदैनन्");
+  static String get ukKids => _t("UK kids", "UK बालबालिका");
+  static String get usKids => _t("US kids", "US बालबालिका");
   static String get usMen => _t("US men", "US पुरुष");
   static String get usWomen => _t("US women", "US महिला");
   static String get shoeSizeNote => _t("Sizes differ a little between brands, so check the brand's own chart as well.",
@@ -676,4 +679,140 @@ class AppStrings {
   static String get appearanceDark => _t("Dark", "अँध्यारो");
   static String get appearanceAuto => _t("Auto", "स्वचालित");
   static String get appearanceAutoHelp => _t("Follows your phone's setting", "फोनको सेटिङ अनुसार");
+
+  // Sprint 6: size advice (US-062 to US-068)
+  static String get size => _t("Size", "साइज");
+  static String get yourSizeShort => _t("(yours)", "(तपाईंको)");
+  static String get scanToSeeYourSize => _t("Scan to see your size", "साइज हेर्न स्क्यान गर्नुहोस्");
+  static String get yourSizeSoldOut => _t("Your size sold out", "तपाईंको साइज सकियो");
+  static String get needMeasurementsForSize =>
+      _t("Scan your body or enter your height to see your size for this item.",
+          "यो सामानमा तपाईंको साइज हेर्न बडी स्क्यान गर्नुहोस् वा उचाइ लेख्नुहोस्।");
+  static String get scanMyBody => _t("Scan my body", "मेरो बडी स्क्यान");
+  static String get enterMyHeight => _t("Enter my height", "मेरो उचाइ लेख्नुहोस्");
+  static String get basisScan => _t("Based on your body scan", "तपाईंको बडी स्क्यानमा आधारित");
+  static String get basisTyped => _t("Based on measurements you entered", "तपाईंले लेखेको नापमा आधारित");
+  static String get basisEstimate => _t("Estimated from your height", "तपाईंको उचाइबाट अनुमान गरिएको");
+  static String betweenSizes(String tighter, String size) => _t(
+      "You're between $tighter and $size. $tighter is the tighter one.",
+      "तपाईं $tighter र $size को बीचमा हुनुहुन्छ। $tighter अलि कसिलो हुन्छ।");
+  static String forYourFit(String fit) => _t("Chosen for your $fit fit", "तपाईंको $fit फिट अनुसार छानिएको");
+  static String get oneCutOnly => _t("One cut only", "एउटै कट मात्र");
+  static String get strongMatch => _t("Strong match", "धेरै मिल्छ");
+  static String get goodMatch => _t("Good match", "राम्रो मिल्छ");
+  static String get roughGuide => _t("Rough guide", "अन्दाजी मात्र");
+  static String chartFrom(String date) => _t("Size chart from $date", "$date को साइज चार्ट");
+  static String get howWeChose => _t("How we chose this size", "यो साइज कसरी छानियो");
+  static String get measurementsUsed => _t("Measurements used", "प्रयोग गरिएको नाप");
+  static String sizeMadeFor(String size, String value) => _t("$size is made for $value", "$size $value का लागि बनेको");
+  static String get fitTight => _t("Tight", "कसिलो");
+  static String get fitSnug => _t("Snug", "अलि कसिलो");
+  static String get fitGood => _t("Good fit", "ठ्याक्कै मिल्छ");
+  static String get fitLoose => _t("Loose", "खुकुलो");
+  static String roomLeft(String cm) => _t("$cm cm of room", "$cm सेमी ठाउँ बाँकी");
+  static String tooSmallBy(String cm) => _t("$cm cm too small", "$cm सेमी सानो");
+  static String get standardChartNote =>
+      _t("NAAP's standard chart. This shop hasn't uploaded its own yet.", "नापको सामान्य चार्ट। यो पसलले आफ्नो चार्ट अझै राखेको छैन।");
+  static String get shopChartNote => _t("This shop's own size chart.", "यो पसलको आफ्नै साइज चार्ट।");
+  static String get chartBodyNote =>
+      _t("Numbers are the body measurement each size is made for.", "अंकहरू हरेक साइज बनेको शरीरको नाप हुन्।");
+
+  // Sprint 6: size chart upload (US-065)
+  static String get uploadSizeChart => _t("Upload size chart", "साइज चार्ट राख्नुहोस्");
+  static String get uploadSizeChartHelp => _t(
+      "Choose a CSV file with a Size column and chest, waist or hip in cm, or a photo of a printed chart. You can check and correct every value before saving.",
+      "Size स्तम्भ र सेमीमा छाती, कम्मर वा हिप भएको CSV फाइल, वा छापिएको चार्टको फोटो छान्नुहोस्। सेभ गर्नुअघि हरेक अंक जाँचेर सच्याउन सक्नुहुन्छ।");
+  static String garmentKind(String kind) {
+    switch (kind) {
+      case 'top':
+        return _t("Tops", "माथिल्लो लुगा");
+      case 'jeans':
+        return _t("Jeans and trousers", "जिन्स र पाइन्ट");
+      case 'dress':
+        return _t("Dresses and kurtas", "ड्रेस र कुर्ता");
+    }
+    return kind;
+  }
+  static String get chooseCsvFile => _t("Choose a CSV file", "CSV फाइल छान्नुहोस्");
+  static String get photoOfChart => _t("Photo of a printed chart", "छापिएको चार्टको फोटो");
+  static String chartMissingColumns(String columns) =>
+      _t("The chart is missing this column: $columns", "चार्टमा यो स्तम्भ छैन: $columns");
+  static String get chartNothingRead =>
+      _t("We couldn't read any sizes from that. Try another file or a clearer photo.",
+          "त्यसबाट कुनै साइज पढ्न सकिएन। अर्को फाइल वा अझ प्रस्ट फोटो प्रयास गर्नुहोस्।");
+  static String get checkChart => _t("Check the sizes", "साइजहरू जाँच्नुहोस्");
+  static String get addSizeRow => _t("Add a size", "साइज थप्नुहोस्");
+  static String get chartInCm => _t("All values in cm.", "सबै अंक सेमीमा।");
+  static String get saveChart => _t("Save chart", "चार्ट सेभ गर्नुहोस्");
+  static String chartNeedsRows(String column) =>
+      _t("Add at least one size with its $column.", "कम्तीमा एउटा साइज र त्यसको $column थप्नुहोस्।");
+  static String get chartSaved =>
+      _t("Size chart saved. Shoppers' size advice now uses it.", "साइज चार्ट सेभ भयो। अब ग्राहकको साइज सल्लाह यसैबाट हुन्छ।");
+
+  // Sprint 6: 3D avatar (US-069 to US-074)
+  static String get myAvatar => _t("My avatar", "मेरो अवतार");
+  static String get demoAvatar => _t("Demo avatar", "नमुना अवतार");
+  static String get buildingAvatar => _t("Building your avatar...", "तपाईंको अवतार बन्दैछ...");
+  static String get avatarNeedsMeasurements =>
+      _t("Your avatar is built from your measurements. Scan your body first.",
+          "तपाईंको अवतार तपाईंको नापबाट बन्छ। पहिले बडी स्क्यान गर्नुहोस्।");
+  static String get createAvatar => _t("Create my avatar", "मेरो अवतार बनाउनुहोस्");
+  static String get createAvatarHelp => _t(
+      "Make a 3D avatar from your measurements to see how clothes sit on your body. It has no face and no photos.",
+      "लुगा तपाईंको शरीरमा कस्तो बस्छ हेर्न नापबाट 3D अवतार बनाउनुहोस्। यसमा अनुहार र फोटो हुँदैन।");
+  static String get avatarSemantics =>
+      _t("Your 3D avatar. Drag left or right to turn it.", "तपाईंको 3D अवतार। घुमाउन दायाँ वा बायाँ तान्नुहोस्।");
+  static String get dragToTurn => _t("Drag to turn. Double-tap to face forward.", "घुमाउन तान्नुहोस्। अगाडि फर्काउन दुई पटक थिच्नुहोस्।");
+  static String get turnLeft => _t("Turn left", "बायाँ घुमाउनुहोस्");
+  static String get turnRight => _t("Turn right", "दायाँ घुमाउनुहोस्");
+  static String get faceForward => _t("Face forward", "अगाडि फर्काउनुहोस्");
+  static String get showMeasurements => _t("Show measurements", "नाप देखाउनुहोस्");
+  static String get avatarSettings => _t("Avatar settings", "अवतार सेटिङ");
+  static String get noFaceNote => _t("Your avatar never shows a face from your photos, and no photo is saved with it.",
+      "तपाईंको अवतारमा फोटोबाट अनुहार कहिल्यै देखिँदैन, र कुनै फोटो सेभ हुँदैन।");
+  static String get skinTone => _t("Skin tone", "छालाको रङ");
+  static String skinToneNumber(int n) => _t("Skin tone $n of 6", "छालाको रङ $n/6");
+  static String get hairStyle => _t("Hair", "कपाल");
+  static String get hairNone => _t("None", "छैन");
+  static String get hairShort => _t("Short", "छोटो");
+  static String get hairLong => _t("Long", "लामो");
+  static String get hairBun => _t("Bun", "जुरो");
+  static String get deleteAvatar => _t("Delete avatar", "अवतार मेटाउनुहोस्");
+  static String get deleteAvatarTitle => _t("Delete your avatar?", "आफ्नो अवतार मेटाउने?");
+  static String get deleteAvatarBody => _t(
+      "It will be removed from this phone and from NAAP's server. Your measurements stay.",
+      "यो फोन र नापको सर्भरबाट हटाइनेछ। तपाईंको नाप भने रहन्छ।");
+  static String get avatarDeleted => _t("Avatar deleted", "अवतार मेटाइयो");
+  static String get needAvatarTitle => _t("Create your avatar first", "पहिले आफ्नो अवतार बनाउनुहोस्");
+  static String get needAvatarBody =>
+      _t("Try-on shows clothes on your avatar, so you need one first.", "ट्राइ-अनले लुगा अवतारमा देखाउँछ, त्यसैले पहिले अवतार चाहिन्छ।");
+
+  // Sprint 6: team review (US-075)
+  static String get teamReview => _t("Team review", "टिम समीक्षा");
+  static String get teamReviewHelp => _t("Shops, badges and reports", "पसल, ब्याज र रिपोर्ट");
+  static String get reviewShops => _t("Shops", "पसल");
+  static String get reviewBadges => _t("Badges", "ब्याज");
+  static String get reviewReports => _t("Reports", "रिपोर्ट");
+  static String get nothingToReview => _t("Nothing to review right now.", "अहिले समीक्षा गर्न केही छैन।");
+  static String get approve => _t("Approve", "स्वीकृत");
+  static String get reject => _t("Reject", "अस्वीकृत");
+  static String get grant => _t("Grant", "दिनुहोस्");
+  static String get refuse => _t("Refuse", "नदिनुहोस्");
+  static String get remove => _t("Remove", "हटाउनुहोस्");
+  static String get restore => _t("Restore", "फिर्ता देखाउनुहोस्");
+  static String get markChecked => _t("Mark as checked", "जाँचियो भनी राख्नुहोस्");
+  static String get openPost => _t("Open post", "पोस्ट खोल्नुहोस्");
+  static String reportedShop(String name) => _t("Shop reported: $name", "रिपोर्ट गरिएको पसल: $name");
+  static String reportCount(int n) => n == 1 ? _t("1 report", "१ रिपोर्ट") : _t("$n reports", "$n रिपोर्ट");
+  static String reasonName(String reason) {
+    switch (reason) {
+      case 'fakeShop':
+        return reasonFakeShop;
+      case 'wrongItem':
+        return reasonWrongItem;
+      case 'offensive':
+        return reasonOffensive;
+    }
+    return reasonOther;
+  }
 }

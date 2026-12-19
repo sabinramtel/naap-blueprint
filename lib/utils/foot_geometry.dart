@@ -15,13 +15,17 @@ class Pt {
 enum PaperProblem { none, touchesEdge, badShape }
 
 /// Shoe sizes for one foot length (US-045).
+///
+/// When [isChild] is true, [uk] and [us] are children's sizes and there is no
+/// separate women's size. Otherwise [us] is the men's size.
 class ShoeSizes {
   final double eu;
   final double uk;
-  final double usMen;
-  final double usWomen;
+  final double us;
+  final double? usWomen;
+  final bool isChild;
 
-  const ShoeSizes({required this.eu, required this.uk, required this.usMen, required this.usWomen});
+  const ShoeSizes({required this.eu, required this.uk, required this.us, this.usWomen, this.isChild = false});
 }
 
 /// Foot length from a photo of a foot on A4 paper (US-045).
@@ -149,10 +153,17 @@ class FootGeometry {
   /// EU: 1.5 x shoe length in cm (Paris points), whole sizes.
   /// UK: 3 x shoe length in inches, minus 25, half sizes.
   /// US: men's is UK + 1, women's is UK + 2.
+  /// Below adult UK 1 the children's scale is used. It runs up to 13.5 and then
+  /// starts again at adult 1, so a child's size is the adult number plus 13.
   static ShoeSizes shoeSizes(double footCm) {
     final shoeCm = footCm + 1.5;
     final uk = _half(shoeCm / 2.54 * 3 - 25);
-    return ShoeSizes(eu: (shoeCm * 1.5).roundToDouble(), uk: uk, usMen: uk + 1, usWomen: uk + 2);
+    final eu = (shoeCm * 1.5).roundToDouble();
+    if (uk < 1) {
+      final us = uk + 1;
+      return ShoeSizes(eu: eu, uk: uk + 13, us: us < 1 ? us + 13 : us, isChild: true);
+    }
+    return ShoeSizes(eu: eu, uk: uk, us: uk + 1, usWomen: uk + 2);
   }
 
   /// "41" or "7.5", without a needless ".0".

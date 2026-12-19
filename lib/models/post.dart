@@ -34,6 +34,10 @@ class Post {
   final int likes;
   final int comments;
   final int reports;
+
+  /// US-075: taken down by the NAAP team after reports. Only the team sets
+  /// it, so it is read here but never written by toJson.
+  final bool removed;
   final DateTime createdAt;
 
   Post({
@@ -54,6 +58,7 @@ class Post {
     this.likes = 0,
     this.comments = 0,
     this.reports = 0,
+    this.removed = false,
     required this.createdAt,
   });
 
@@ -67,8 +72,8 @@ class Post {
   /// Every listed size is sold out.
   bool get isAllSoldOut => sizes.isNotEmpty && sizes.every(isSoldOut);
 
-  /// US-059 AC3.
-  bool get isHiddenByReports => reports >= hideAfterReports;
+  /// US-059 AC3, and US-075: removed by the team.
+  bool get isHiddenByReports => removed || reports >= hideAfterReports;
 
   Map<String, dynamic> toJson() => {
         'shopId': shopId,
@@ -113,6 +118,7 @@ class Post {
         likes: (json['likes'] as num?)?.toInt() ?? 0,
         comments: (json['comments'] as num?)?.toInt() ?? 0,
         reports: (json['reports'] as num?)?.toInt() ?? 0,
+        removed: json['removed'] == true,
         createdAt: DateTime.fromMillisecondsSinceEpoch((json['createdAt'] as num?)?.toInt() ?? 0),
       );
 
@@ -136,6 +142,7 @@ class Post {
         likes: likes ?? this.likes,
         comments: comments ?? this.comments,
         reports: reports,
+        removed: removed,
         createdAt: createdAt,
       );
 

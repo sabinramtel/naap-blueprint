@@ -6,18 +6,24 @@ import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_strings.dart';
 import '../models/post.dart';
+import '../services/avatar_store.dart';
 import '../services/post_store.dart';
+import '../services/size_chart_store.dart';
 import '../utils/share_post.dart';
+import '../widgets/size/size_advice_card.dart';
+import '../widgets/size/size_chart_table.dart';
 import '../widgets/social/comments_sheet.dart';
 import '../widgets/social/like_button.dart';
 import '../widgets/social/save_button.dart';
 import '../widgets/social/verified_badge.dart';
+import 'avatar_screen.dart';
 import 'shop/shop_profile_screen.dart';
-import 'size_guide_screen.dart';
 
 /// US-058: the product page for a shop's post. Photos you can swipe (AC2),
 /// shop, name, price, sizes, fabric and care (AC1), the size chart (AC3), and
 /// Try on and Add to bag kept at the bottom while you scroll (AC4).
+/// Sprint 6: my size and how it fits near the top (US-062, US-064, US-067,
+/// US-068), and the shop's size chart (US-066).
 ///
 /// The post shows at once from memory, then is read fresh from the server so
 /// sold-out sizes are never stale (US-050 AC4). The other photos load only
@@ -65,6 +71,37 @@ class _PostScreenState extends State<PostScreen> {
 
   void _comingSoon() =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.comingInLaterSprint)));
+
+  /// US-074 AC3: try-on needs an avatar, so ask for one if it was deleted
+  /// or never made. Try-on itself arrives in Sprint 7.
+  Future<void> _tryOn() async {
+    final avatar = await AvatarStore.instance.load();
+    if (!mounted) return;
+    if (avatar != null) {
+      _comingSoon();
+      return;
+    }
+    final create = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(AppStrings.needAvatarTitle),
+        content: Text(AppStrings.needAvatarBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(AppStrings.cancel)),
+          FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(AppStrings.createAvatar)),
+        ],
+      ),
+    );
+    if (create == true && mounted) {
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AvatarScreen()));
+    }
+  }
+
+  Future<void> _sizeChart(Post p) async {
+    final chart = await SizeChartStore.instance.chart(p.shopId, p.garment);
+    if (!mounted) return;
+    await showSizeChartSheet(context, chart);
+  }
 
   Widget _photos(Post p) {
     final width = MediaQuery.sizeOf(context).width;
@@ -165,15 +202,15 @@ class _PostScreenState extends State<PostScreen> {
                 Text(AppStrings.price(p.priceNpr),
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.blue)),
                 const SizedBox(height: 14),
+                // US-062: my size near the top.
+                SizeAdviceCard(post: p),
+                const SizedBox(height: 14),
                 Row(
                   children: [
                     Text(AppStrings.sizes, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
                     const Spacer(),
-                    TextButton(
-                      onPressed: () =>
-                          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SizeGuideScreen())),
-                      child: Text(AppStrings.sizeChart),
-                    ),
+                    // US-066: the shop's own chart, or NAAP's standard one.
+                    TextButton(onPressed: () => _sizeChart(p), child: Text(AppStrings.sizeChart)),
                   ],
                 ),
                 Wrap(
@@ -218,7 +255,7 @@ class _PostScreenState extends State<PostScreen> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: Row(
             children: [
-              Expanded(child: OutlinedButton(onPressed: _comingSoon, child: Text(AppStrings.tryOn))),
+              Expanded(child: OutlinedButton(onPressed: _tryOn, child: Text(AppStrings.tryOn))),
               const SizedBox(width: 12),
               Expanded(
                 child: FilledButton(

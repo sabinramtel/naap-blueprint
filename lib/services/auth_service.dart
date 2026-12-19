@@ -10,6 +10,8 @@ import '../models/naap_user.dart';
 import '../repo/auth_repo.dart';
 import '../repo/profile_repo.dart';
 import '../utils/login_guard.dart';
+import 'admin_store.dart';
+import 'avatar_store.dart';
 import 'follow_store.dart';
 import 'language_controller.dart';
 import 'post_store.dart';
@@ -17,6 +19,8 @@ import 'report_store.dart';
 import 'saved_store.dart';
 import 'session_store.dart';
 import 'shop_store.dart';
+import 'size_advice.dart';
+import 'size_chart_store.dart';
 import 'social_store.dart';
 
 /// Error shown to the user. [code] is for tests and logs, [message] is for the screen.
@@ -220,6 +224,11 @@ class AuthService {
     SocialStore.instance.clear();
     SavedStore.instance.clear();
     ReportStore.instance.clear();
+    // Sprint 6: size charts and advice, the avatar and the team review flag.
+    SizeChartStore.instance.clear();
+    SizeAdvice.instance.clear();
+    AvatarStore.instance.clear();
+    AdminStore.instance.clear();
     await _session.clear();
     await _repo.signOut();
   }

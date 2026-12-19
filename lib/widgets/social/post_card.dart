@@ -5,6 +5,8 @@ import '../../constants/app_strings.dart';
 import '../../models/post.dart';
 import '../../screens/post_screen.dart';
 import '../../screens/shop/shop_profile_screen.dart';
+import '../../services/size_advice.dart';
+import '../../services/size_chart_store.dart';
 import '../../utils/share_post.dart';
 import 'comments_sheet.dart';
 import 'like_button.dart';
@@ -14,7 +16,7 @@ import 'verified_badge.dart';
 
 /// US-052: one post in the feed: shop name, photo, caption and price (AC3),
 /// with like and comments (US-054), share (US-057), save (US-055) and report
-/// (US-059).
+/// (US-059). US-063: the size we recommend, or a nudge to scan, under the price.
 ///
 /// The photo is decoded once per post (Post.coverBytes) and drawn at the
 /// card's width (cacheWidth), not the full photo, to keep memory low.
@@ -109,6 +111,8 @@ class PostCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(AppStrings.price(post.priceNpr),
                       style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.blue)),
+                  const SizedBox(height: 6),
+                  _YourSize(post: post),
                   if (post.caption.isNotEmpty) ...[
                     const SizedBox(height: 6),
                     Text(post.caption, maxLines: 2, overflow: TextOverflow.ellipsis),
@@ -119,6 +123,64 @@ class PostCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// US-063: "Your size M", "Your size sold out" or "Scan to see your size".
+/// The advice is worked out from memory (SizeAdvice), so it costs no reads;
+/// the shop's chart is read once per shop and the line updates when it arrives.
+class _YourSize extends StatefulWidget {
+  final Post post;
+
+  const _YourSize({required this.post});
+
+  @override
+  State<_YourSize> createState() => _YourSizeState();
+}
+
+class _YourSizeState extends State<_YourSize> {
+  @override
+  void initState() {
+    super.initState();
+    SizeAdvice.instance.revision.addListener(_changed);
+    Future.wait([SizeAdvice.instance.load(), SizeChartStore.instance.load(widget.post.shopId)]).then((_) => _changed());
+  }
+
+  @override
+  void dispose() {
+    SizeAdvice.instance.revision.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final advice = SizeAdvice.instance.forPost(widget.post);
+    final IconData icon;
+    final String text;
+    Color colour = AppColors.navy;
+    if (advice == null) {
+      icon = Icons.accessibility_new;
+      text = AppStrings.scanToSeeYourSize;
+      colour = AppColors.textSecondary;
+    } else if (widget.post.isSoldOut(advice.size)) {
+      icon = Icons.remove_shopping_cart_outlined;
+      text = AppStrings.yourSizeSoldOut;
+      colour = AppColors.error;
+    } else {
+      icon = Icons.check_circle_outline;
+      text = '${AppStrings.yourSize}: ${advice.size}';
+    }
+    return Row(
+      children: [
+        Icon(icon, size: 16, color: colour),
+        const SizedBox(width: 6),
+        Flexible(child: Text(text, style: TextStyle(color: colour, fontWeight: FontWeight.w600))),
+      ],
     );
   }
 }

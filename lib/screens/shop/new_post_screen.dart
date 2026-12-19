@@ -118,28 +118,28 @@ class _NewPostScreenState extends State<NewPostScreen> {
   }
 
   void _removePhoto(int i) => setState(() {
-        photos.removeAt(i);
-        previews.removeAt(i);
-      });
+    photos.removeAt(i);
+    previews.removeAt(i);
+  });
 
   Post _post() => Post(
-        id: id,
-        shopId: widget.shop.id,
-        shopName: widget.shop.name,
-        title: titleController.text.trim(),
-        garment: garment,
-        priceNpr: int.tryParse(priceController.text.trim()) ?? 0,
-        // Keep the size order of allSizes, so every post lists them the same way.
-        sizes: [for (final s in allSizes) if (sizes.contains(s)) s],
-        caption: captionController.text.trim(),
-        fabric: fabricController.text.trim(),
-        care: careController.text.trim(),
-        stock: widget.existing?.stock ?? const {},
-        garmentCm: garmentCm,
-        likes: widget.existing?.likes ?? 0,
-        comments: widget.existing?.comments ?? 0,
-        createdAt: widget.existing?.createdAt ?? DateTime.now(),
-      );
+    id: id,
+    shopId: widget.shop.id,
+    shopName: widget.shop.name,
+    title: titleController.text.trim(),
+    garment: garment,
+    priceNpr: int.tryParse(priceController.text.trim()) ?? 0,
+    // Keep the size order of allSizes, so every post lists them the same way.
+    sizes: [for (final s in allSizes) if (sizes.contains(s)) s],
+    caption: captionController.text.trim(),
+    fabric: fabricController.text.trim(),
+    care: careController.text.trim(),
+    stock: widget.existing?.stock ?? const {},
+    garmentCm: garmentCm,
+    likes: widget.existing?.likes ?? 0,
+    comments: widget.existing?.comments ?? 0,
+    createdAt: widget.existing?.createdAt ?? DateTime.now(),
+  );
 
   /// AC1: a draft can be saved half-finished. Shoppers don't see it.
   void _saveDraft() {
@@ -191,17 +191,17 @@ class _NewPostScreenState extends State<NewPostScreen> {
   }
 
   Widget _label(String text, {String? error}) => Padding(
-        padding: const EdgeInsets.only(top: 18, bottom: 8),
-        child: Row(
-          children: [
-            Text(text, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
-            if (error != null) ...[
-              const SizedBox(width: 10),
-              Expanded(child: Text(error, style: TextStyle(color: AppColors.error, fontSize: 13))),
-            ],
-          ],
-        ),
-      );
+    padding: const EdgeInsets.only(top: 18, bottom: 8),
+    child: Row(
+      children: [
+        Text(text, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
+        if (error != null) ...[
+          const SizedBox(width: 10),
+          Expanded(child: Text(error, style: TextStyle(color: AppColors.error, fontSize: 13))),
+        ],
+      ],
+    ),
+  );
 
   Widget _photoGrid() {
     return Wrap(
@@ -333,7 +333,7 @@ class _NewPostScreenState extends State<NewPostScreen> {
                   label: Text(garmentCm.isEmpty
                       ? AppStrings.scanGarment
                       : [for (final e in garmentCm.entries) '${AppStrings.garmentPartName(e.key)} ${e.value.toStringAsFixed(1)}']
-                          .join(' · ')),
+                      .join(' · ')),
                 ),
                 const SizedBox(height: 20),
                 PrimaryButton(label: AppStrings.publish, loading: loading, onPressed: _publish),

@@ -58,7 +58,17 @@ class _ManualMeasurementsScreenState extends State<ManualMeasurementsScreen> {
     final v = [for (final c in fields) double.parse(c.text.trim())];
     await MeasurementStore.instance.save(
       _email,
-      Measurements(chest: v[0], waist: v[1], hip: v[2], shoulder: v[3], inseam: v[4], sleeve: v[5], takenAt: DateTime.now()),
+      Measurements(
+        chest: v[0],
+        waist: v[1],
+        hip: v[2],
+        shoulder: v[3],
+        inseam: v[4],
+        sleeve: v[5],
+        takenAt: DateTime.now(),
+        // US-068 AC2: size advice says these were typed in, not scanned.
+        typed: true,
+      ),
     );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.manualSaved)));
