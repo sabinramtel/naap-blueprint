@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -158,7 +159,7 @@ class _AvatarPainter extends CustomPainter {
         colours.add(colour);
       }
     }
-    canvas.drawVertices(Vertices(VertexMode.triangles, positions, colors: colours), BlendMode.dst, Paint());
+    canvas.drawVertices(ui.Vertices(ui.VertexMode.triangles, positions, colors: colours), BlendMode.dst, Paint());
   }
 
   @override

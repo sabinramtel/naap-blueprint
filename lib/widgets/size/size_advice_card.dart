@@ -8,7 +8,6 @@ import '../../screens/height_screen.dart';
 import '../../services/size_advice.dart';
 import '../../services/size_chart_store.dart';
 import '../../utils/fit_labels.dart';
-import '../../utils/fit_map.dart';
 import 'fit_bars.dart';
 import 'size_chart_table.dart';
 import 'size_reason_sheet.dart';

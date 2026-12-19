@@ -109,7 +109,7 @@ class FitMap {
     required FitPreference fit,
     List<String>? offered,
   }) {
-    final keep = offered == null ? null : offered.toSet(); // O(1) checks below
+    final keep = offered?.toSet(); // O(1) checks below
     final rows = [
       for (final r in chart.rows)
         if (keep == null || keep.contains(r.size))
